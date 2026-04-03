@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useAppStore } from '../../store/useAppStore';
 import toast from 'react-hot-toast';
 import axios from 'axios';
@@ -13,6 +13,11 @@ const features = [
 ];
 
 export default function Register() {
+  const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding');
+  if (!hasSeenOnboarding) {
+    return <Navigate to="/welcome" />;
+  }
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

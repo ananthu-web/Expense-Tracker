@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, PieChart, Calendar as CalendarIcon, LogOut, Receipt, TrendingUp } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import ThemeToggle from './ThemeToggle';
 
 const links = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -12,42 +11,42 @@ const links = [
 
 /* ─── Mobile Bottom Tab Bar ─────────────────────────── */
 function MobileNav({ logout }) {
-  const mobileLinks = [links[0], links[2], links[3]];
+  // Show 4 links evenly + logout (FAB sits in the center gap)
+  const mobileLinks = [links[0], links[1], links[2], links[3]];
 
   return (
-    <nav className="w-full h-[70px] flex justify-between items-center px-6">
-      {mobileLinks.map((link, index) => {
+    <nav className="w-full h-[70px] flex items-center justify-around px-2">
+      {mobileLinks.map((link) => {
         const Icon = link.icon;
         return (
-          <div key={link.name} className={`flex ${index === 1 ? 'mx-10' : ''}`}>
-            <NavLink
-              to={link.path}
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 transition-all duration-300 w-12 ${
-                  isActive
-                    ? 'text-indigo-600 dark:text-indigo-400'
-                    : 'text-slate-400 dark:text-gray-500 hover:text-slate-600 dark:hover:text-gray-300'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon className={`w-6 h-6 transition-transform duration-300 ${isActive ? 'scale-110' : 'scale-100'}`} />
-                  <span className={`text-[10px] font-semibold transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'}`}>{link.name}</span>
-                </>
-              )}
-            </NavLink>
-          </div>
+          <NavLink
+            key={link.name}
+            to={link.path}
+            end={link.path === '/'}
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center gap-0.5 transition-all duration-300 min-w-[48px] py-1 ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-400 dark:text-gray-500'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon className={`w-5 h-5 transition-transform duration-300 ${isActive ? 'scale-110' : 'scale-100'}`} />
+                <span className="text-[9px] font-bold">{link.name}</span>
+              </>
+            )}
+          </NavLink>
         );
       })}
 
-      <ThemeToggle className="w-10 h-10" />
-
       <button
         onClick={logout}
-        className="flex flex-col items-center justify-center w-12 text-slate-400 dark:text-gray-500 hover:text-rose-500 dark:hover:text-rose-400 transition-all"
+        className="flex flex-col items-center justify-center min-w-[48px] py-1 text-slate-400 dark:text-gray-500 hover:text-rose-500 dark:hover:text-rose-400 transition-all gap-0.5"
       >
-        <LogOut className="w-6 h-6" />
+        <LogOut className="w-5 h-5" />
+        <span className="text-[9px] font-bold">Logout</span>
       </button>
     </nav>
   );
@@ -77,6 +76,7 @@ function DesktopNav({ logout }) {
             <NavLink
               key={link.path}
               to={link.path}
+              end={link.path === '/'}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-sm transition-all duration-200 group ${
                   isActive
@@ -99,7 +99,7 @@ function DesktopNav({ logout }) {
         })}
       </nav>
 
-      {/* Bottom: User + Logout */}
+      {/* Bottom: Logout */}
       <div className="border-t border-slate-100 dark:border-gray-800 pt-4 mt-4">
         <button
           onClick={logout}

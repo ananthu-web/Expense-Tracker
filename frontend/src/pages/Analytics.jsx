@@ -13,6 +13,14 @@ export default function Analytics() {
   const [data, setData] = useState({ pieChartData: [], trendData: [], availableMonths: [], currentMonthLabel: '', summary: null });
   const [selectedMonth, setSelectedMonth] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Auto-refresh on new transaction
+  useEffect(() => {
+    const handler = () => setRefreshKey(k => k + 1);
+    window.addEventListener('transactionAdded', handler);
+    return () => window.removeEventListener('transactionAdded', handler);
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -39,17 +47,17 @@ export default function Analytics() {
       }
     };
     if (token) fetchData();
-  }, [token, selectedMonth]);
+  }, [token, selectedMonth, refreshKey]);
 
   if (loading) return (
-    <div className="px-5 pt-8 md:px-0 md:pt-0 space-y-6">
+    <div className="px-4 pt-4 md:px-0 md:pt-0 space-y-5">
       <div className="h-8 w-48 bg-slate-200 dark:bg-gray-800 rounded-2xl animate-pulse" />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[1,2,3].map(i => <div key={i} className="h-24 bg-slate-100 dark:bg-gray-800 rounded-3xl animate-pulse" />)}
+        {[1, 2, 3].map(i => <div key={i} className="h-24 bg-slate-100 dark:bg-gray-800 rounded-3xl animate-pulse" />)}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="h-[300px] bg-slate-100 dark:bg-gray-800 rounded-3xl animate-pulse" />
-        <div className="h-[300px] bg-slate-100 dark:bg-gray-800 rounded-3xl animate-pulse" />
+        <div className="h-[260px] bg-slate-100 dark:bg-gray-800 rounded-3xl animate-pulse" />
+        <div className="h-[260px] bg-slate-100 dark:bg-gray-800 rounded-3xl animate-pulse" />
       </div>
     </div>
   );
@@ -63,7 +71,7 @@ export default function Analytics() {
   const tooltipBorder = isDark ? '#374151' : 'transparent';
 
   return (
-    <div className="flex flex-col px-5 pt-8 pb-10 md:px-0 md:pt-0 space-y-6 animate-in fade-in duration-500">
+    <div className="flex flex-col px-4 pt-4 pb-10 md:px-0 md:pt-0 space-y-5 animate-in fade-in duration-500">
 
       {/* Header */}
       <div className="flex justify-between items-center">
@@ -88,19 +96,43 @@ export default function Analytics() {
 
       {/* KPI Cards */}
       {data.summary && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { label: 'Total Income', value: `₹${data.summary.income?.toFixed(2) || '0'}`, icon: TrendingUp, color: 'emerald' },
-            { label: 'Total Expenses', value: `₹${data.summary.expense?.toFixed(2) || '0'}`, icon: TrendingDown, color: 'rose' },
-            { label: 'Net Balance', value: `₹${data.summary.balance?.toFixed(2) || '0'}`, icon: Wallet, color: 'indigo' }
-          ].map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className={`bg-${color}-50 dark:bg-${color}-950/30 border border-${color}-100 dark:border-${color}-900/50 rounded-[24px] p-5 flex items-center gap-4`}>
-              <div className={`w-11 h-11 rounded-2xl bg-${color}-100 dark:bg-${color}-900/40 flex items-center justify-center shrink-0`}>
-                <Icon className={`w-5 h-5 text-${color}-600 dark:text-${color}-400`} />
+            { 
+              label: 'Total Income', value: `₹${data.summary.income?.toFixed(2) || '0'}`, icon: TrendingUp,
+              classes: {
+                container: 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900/50',
+                iconBox: 'bg-emerald-100 dark:bg-emerald-900/40',
+                icon: 'text-emerald-600 dark:text-emerald-400',
+                text: 'text-emerald-700 dark:text-emerald-400'
+              }
+            },
+            { 
+              label: 'Total Expenses', value: `₹${data.summary.expense?.toFixed(2) || '0'}`, icon: TrendingDown,
+              classes: {
+                container: 'bg-rose-50 dark:bg-rose-950/30 border-rose-100 dark:border-rose-900/50',
+                iconBox: 'bg-rose-100 dark:bg-rose-900/40',
+                icon: 'text-rose-600 dark:text-rose-400',
+                text: 'text-rose-700 dark:text-rose-400'
+              }
+            },
+            { 
+              label: 'Net Balance', value: `₹${data.summary.balance?.toFixed(2) || '0'}`, icon: Wallet,
+              classes: {
+                container: 'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-100 dark:border-indigo-900/50',
+                iconBox: 'bg-indigo-100 dark:bg-indigo-900/40',
+                icon: 'text-indigo-600 dark:text-indigo-400',
+                text: 'text-indigo-700 dark:text-indigo-400'
+              }
+            }
+          ].map(({ label, value, icon: Icon, classes }) => (
+            <div key={label} className={`${classes.container} border rounded-[24px] p-5 flex items-center gap-4`}>
+              <div className={`${classes.iconBox} w-11 h-11 rounded-2xl flex items-center justify-center shrink-0`}>
+                <Icon className={`${classes.icon} w-5 h-5`} />
               </div>
-              <div>
-                <p className="text-xs text-slate-500 dark:text-gray-400 font-semibold">{label}</p>
-                <p className={`text-lg font-extrabold text-${color}-700 dark:text-${color}-400 mt-0.5`}>{value}</p>
+              <div className="min-w-0">
+                <p className="text-xs text-slate-500 dark:text-gray-400 font-semibold truncate">{label}</p>
+                <p className={`${classes.text} text-lg font-extrabold mt-0.5 truncate`}>{value}</p>
               </div>
             </div>
           ))}
@@ -108,10 +140,10 @@ export default function Analytics() {
       )}
 
       {/* Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 min-w-0">
 
         {/* Pie Chart */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-[28px] shadow-sm border border-slate-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-[28px] shadow-sm border border-slate-100 dark:border-gray-700 min-w-0">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white mb-4">Spending by Category</h2>
           {data.pieChartData.length === 0 ? (
             <div className="h-44 flex items-center justify-center text-slate-400 dark:text-gray-500 text-sm border-2 border-dashed border-slate-100 dark:border-gray-700 rounded-2xl">No expense data yet.</div>
@@ -139,7 +171,7 @@ export default function Analytics() {
               </div>
               <div className="grid grid-cols-2 gap-2 mt-4">
                 {data.pieChartData.map((entry, index) => (
-                  <div key={entry.name} className="flex items-center gap-2.5 bg-slate-50 dark:bg-gray-700/50 rounded-2xl p-2.5">
+                  <div key={entry.name} className="flex items-center gap-2.5 bg-slate-50 dark:bg-gray-700/50 rounded-2xl p-2.5 min-w-0">
                     <span className="w-3 h-3 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-slate-700 dark:text-gray-200 truncate">{entry.name}</p>
@@ -153,7 +185,7 @@ export default function Analytics() {
         </div>
 
         {/* Bar Chart */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-[28px] shadow-sm border border-slate-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-[28px] shadow-sm border border-slate-100 dark:border-gray-700 min-w-0">
           <div className="flex justify-between items-center mb-5">
             <h2 className="text-sm font-bold text-slate-800 dark:text-white">Monthly Trend</h2>
             <div className="flex gap-3 text-[10px] font-bold text-slate-500 dark:text-gray-400">

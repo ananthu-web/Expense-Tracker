@@ -11,11 +11,29 @@ export default function Layout() {
           ═══════════════════════════════ */}
       <div className="flex md:hidden justify-center w-full min-h-screen bg-slate-50 dark:bg-gray-950">
         <div className="w-full max-w-md h-[100dvh] flex flex-col relative bg-white dark:bg-gray-900 shadow-2xl overflow-hidden sm:border-x border-slate-200 dark:border-gray-800">
-          <main className="flex-1 w-full overflow-y-auto overflow-x-hidden relative z-10 scroll-smooth no-scrollbar" style={{ paddingBottom: '90px' }}>
+
+          {/* ── Mobile Top Header ── */}
+          <div className="flex-shrink-0 flex items-center justify-between px-5 pt-safe pt-4 pb-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-slate-100 dark:border-gray-800 z-30">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
+                <span className="text-white text-xs font-black">ET</span>
+              </div>
+              <span className="text-sm font-extrabold text-slate-800 dark:text-white">ExpenseTrack</span>
+            </div>
+            {/* Top-Right Toggle for Mobile */}
+            <ThemeToggle buttonSize="w-8 h-8" iconSize="w-4 h-4" rounded="rounded-full" />
+          </div>
+
+          <main
+            className="flex-1 w-full overflow-y-auto overflow-x-hidden relative z-10 scroll-smooth no-scrollbar"
+            style={{ paddingBottom: '90px' }}
+          >
             <Outlet />
           </main>
+
           <FloatingAddButton />
-          <div className="absolute bottom-0 w-full z-[60] bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg border-t border-slate-100 dark:border-gray-800">
+
+          <div className="absolute bottom-0 w-full z-[60] bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-slate-100 dark:border-gray-800">
             <Navigation />
           </div>
         </div>
@@ -26,14 +44,14 @@ export default function Layout() {
           ═══════════════════════════════ */}
       <div className="hidden md:flex w-full min-h-screen bg-slate-100 dark:bg-gray-950">
         {/* Sidebar */}
-        <aside className="w-[260px] xl:w-[280px] shrink-0 h-screen sticky top-0 bg-white dark:bg-gray-900 border-r border-slate-200 dark:border-gray-800 flex flex-col shadow-sm z-50">
+        <aside className="w-[260px] xl:w-[280px] shrink-0 h-screen sticky top-0 bg-white dark:bg-gray-900 border-r border-slate-200 dark:border-gray-800 flex flex-col shadow-sm z-30">
           <Navigation desktop />
         </aside>
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth min-h-screen">
           {/* Top header bar */}
-          <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-slate-200 dark:border-gray-800 px-8 py-4 flex items-center justify-between">
+          <div className="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-slate-200 dark:border-gray-800 px-8 py-4 flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-400 dark:text-gray-500 tracking-widest uppercase">ExpenseTrack</h2>
             <div className="flex items-center gap-3">
               <ThemeToggle />

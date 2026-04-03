@@ -9,6 +9,7 @@ import Analytics from './pages/Analytics';
 import CalendarView from './pages/CalendarView';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
+import Welcome from './pages/Auth/Welcome';
 import axios from 'axios';
 
 // Set base URL for API requests based on environment (essential for production)
@@ -56,6 +57,7 @@ function App() {
         }}
       />
       <Routes>
+        <Route path="/welcome" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         

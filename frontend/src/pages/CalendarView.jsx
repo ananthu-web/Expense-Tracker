@@ -108,14 +108,14 @@ export default function CalendarView() {
       </div>
 
       {/* Legend */}
-      <div className="mt-5 flex justify-center gap-5 border-t border-slate-100 dark:border-gray-700 pt-4">
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide">
+      <div className="mt-5 flex flex-wrap justify-center gap-3 md:gap-5 border-t border-slate-100 dark:border-gray-700 pt-4">
+        <div className="flex items-center gap-1.5 md:gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide shrink-0">
           <span className="w-2 h-2 bg-rose-400 rounded-full" /> Spending
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide">
+        <div className="flex items-center gap-1.5 md:gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide shrink-0">
           <span className="w-2 h-2 bg-emerald-400 rounded-full" /> Income
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide">
+        <div className="flex items-center gap-1.5 md:gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide shrink-0">
           <span className="w-4 h-3 border border-indigo-300 dark:border-indigo-600 rounded-sm inline-block" /> Today
         </div>
       </div>
@@ -159,12 +159,12 @@ export default function CalendarView() {
           ) : (
             <div className="space-y-0">
               {selectedData.transactions.map(t => (
-                <div key={t._id} className="flex justify-between items-center py-3 border-b border-slate-50 dark:border-gray-600 last:border-0">
-                  <div>
-                    <p className="text-slate-800 dark:text-white font-bold text-sm">{t.category}</p>
+                <div key={t._id} className="flex justify-between items-center py-3 border-b border-slate-50 dark:border-gray-600 last:border-0 min-w-0 gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-slate-800 dark:text-white font-bold text-sm truncate">{t.category}</p>
                     <p className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase mt-0.5">{t.type}</p>
                   </div>
-                  <p className={`font-bold text-base ${t.type === 'Expense' ? 'text-rose-500' : 'text-emerald-500'}`}>
+                  <p className={`font-bold text-base shrink-0 ${t.type === 'Expense' ? 'text-rose-500' : 'text-emerald-500'}`}>
                     {t.type === 'Expense' ? '-' : '+'}₹{t.amount.toFixed(2)}
                   </p>
                 </div>

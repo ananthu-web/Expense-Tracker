@@ -18,6 +18,14 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [insights, setInsights] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Listen for new transactions added via FloatingAddButton
+  useEffect(() => {
+    const refresh = () => setRefreshKey(k => k + 1);
+    window.addEventListener('transactionAdded', refresh);
+    return () => window.removeEventListener('transactionAdded', refresh);
+  }, []);
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -37,7 +45,7 @@ export default function Dashboard() {
       }
     };
     if (token) fetchDashboard();
-  }, [token, selectedMonth]);
+  }, [token, selectedMonth, refreshKey]);
 
   if (!data) return (
     <div className="flex h-full w-full items-center justify-center pt-32">
@@ -63,7 +71,7 @@ export default function Dashboard() {
   const tooltipItemColor = isDark ? '#f1f5f9' : '#0f172a';
 
   return (
-    <div className="flex flex-col px-5 pt-8 pb-10 md:px-0 md:pt-0 space-y-6 animate-in fade-in duration-500">
+    <div className="flex flex-col px-4 pt-4 pb-10 md:px-0 md:pt-0 space-y-5 animate-in fade-in duration-500">
 
       {/* ─── Header ─── */}
       <div className="flex justify-between items-center">
@@ -155,11 +163,11 @@ export default function Dashboard() {
       )}
 
       {/* ─── Charts ─── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 min-w-0">
         
         {/* Spending Breakdown */}
         {pieChartData.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700 min-w-0">
             <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4">Spending Breakdown</h3>
             <div className="h-[200px] w-full flex relative">
               <ResponsiveContainer width="50%" height="100%">
@@ -188,7 +196,7 @@ export default function Dashboard() {
 
         {/* Monthly Flow */}
         {trendData && trendData.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700 min-w-0">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white">Monthly Flow</h3>
               <div className="flex gap-3 text-[10px] font-bold text-slate-500 dark:text-gray-400">

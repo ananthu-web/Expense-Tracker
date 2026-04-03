@@ -2,14 +2,16 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAppStore } from '../store/useAppStore';
 import toast from 'react-hot-toast';
-import { Filter, Search, Receipt } from 'lucide-react';
+import { Filter, Search, Receipt, ChevronDown } from 'lucide-react';
 import TransactionItem from '../components/TransactionItem';
 
 export default function Transactions() {
   const token = useAppStore(state => state.token);
+  const currentMonthStr = new Date().toISOString().substring(0, 7);
   const [transactions, setTransactions] = useState([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
 
   const fetchTransactions = async () => {
     try {
@@ -21,6 +23,13 @@ export default function Transactions() {
   };
 
   useEffect(() => { if (token) fetchTransactions(); }, [token]);
+
+  // Auto-refresh when a new transaction is added via the FAB
+  useEffect(() => {
+    const handler = () => fetchTransactions();
+    window.addEventListener('transactionAdded', handler);
+    return () => window.removeEventListener('transactionAdded', handler);
+  }, [token]);
 
   const handleDelete = async (id) => {
     try {
@@ -34,27 +43,49 @@ export default function Transactions() {
 
   const handleEdit = () => toast('Editing coming soon!', { icon: '✏️' });
 
-  const filtered = transactions.filter(t => {
-    if (filter !== 'All' && t.type !== filter) return false;
+  const availableMonthsSet = new Set(transactions.map(t => t.date.substring(0, 7)));
+  availableMonthsSet.add(currentMonthStr);
+  const availableMonths = [...availableMonthsSet].sort((a,b) => b.localeCompare(a));
+
+  const monthFiltered = transactions.filter(t => {
+    if (selectedMonth !== 'All' && !t.date.startsWith(selectedMonth)) return false;
     if (search && !t.category.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
 
-  const totalIncome = transactions.filter(t => t.type === 'Income').reduce((s, t) => s + t.amount, 0);
-  const totalExpense = transactions.filter(t => t.type === 'Expense').reduce((s, t) => s + t.amount, 0);
+  const filtered = monthFiltered.filter(t => filter === 'All' || t.type === filter);
+
+  const totalIncome = monthFiltered.filter(t => t.type === 'Income').reduce((s, t) => s + t.amount, 0);
+  const totalExpense = monthFiltered.filter(t => t.type === 'Expense').reduce((s, t) => s + t.amount, 0);
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 px-5 pt-8 pb-10 md:px-0 md:pt-0 md:items-start animate-in fade-in duration-500">
+    <div className="flex flex-col md:flex-row gap-6 px-4 pt-4 pb-10 md:px-0 md:pt-0 md:items-start animate-in fade-in duration-500">
 
       {/* ── Main List Column ── */}
       <div className="flex-1 flex flex-col space-y-5 min-w-0">
 
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-3">
           <h1 className="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">Records</h1>
-          <button className="w-10 h-10 bg-white dark:bg-gray-800 rounded-full shadow-sm flex items-center justify-center border border-slate-100 dark:border-gray-700 text-slate-600 dark:text-gray-400 active:scale-95 transition-all">
-            <Filter className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="appearance-none bg-white dark:bg-gray-800 border border-slate-100 dark:border-gray-700 text-slate-700 dark:text-gray-200 font-bold py-2.5 pl-4 pr-9 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-sm"
+              >
+                <option value="All">All Time</option>
+                {availableMonths.map(m => {
+                  const [y, mm] = m.split('-');
+                  return <option key={m} value={m}>{new Date(y, mm - 1).toLocaleString('default', { month: 'short', year: 'numeric' })}</option>;
+                })}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-gray-500 pointer-events-none" />
+            </div>
+            <button className="w-10 h-10 shrink-0 bg-white dark:bg-gray-800 rounded-full shadow-sm flex items-center justify-center border border-slate-100 dark:border-gray-700 text-slate-600 dark:text-gray-400 active:scale-95 transition-all hidden md:flex">
+              <Filter className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Search */}
@@ -128,7 +159,7 @@ export default function Transactions() {
                 <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">₹{totalIncome.toFixed(2)}</p>
               </div>
             </div>
-            <span className="text-xs text-slate-400 dark:text-gray-600">{transactions.filter(t => t.type === 'Income').length} entries</span>
+            <span className="text-xs text-slate-400 dark:text-gray-600">{monthFiltered.filter(t => t.type === 'Income').length} entries</span>
           </div>
 
           <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-gray-700">
@@ -141,7 +172,7 @@ export default function Transactions() {
                 <p className="text-base font-extrabold text-rose-500 dark:text-rose-400">₹{totalExpense.toFixed(2)}</p>
               </div>
             </div>
-            <span className="text-xs text-slate-400 dark:text-gray-600">{transactions.filter(t => t.type === 'Expense').length} entries</span>
+            <span className="text-xs text-slate-400 dark:text-gray-600">{monthFiltered.filter(t => t.type === 'Expense').length} entries</span>
           </div>
 
           <div className="flex items-center justify-between pt-1">
@@ -159,11 +190,6 @@ export default function Transactions() {
           </div>
         </div>
 
-        {/* Tips Card */}
-        <div className="bg-indigo-50 dark:bg-indigo-950/40 rounded-[24px] border border-indigo-100 dark:border-indigo-900/50 p-5">
-          <p className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-widest mb-2">💡 Tip</p>
-          <p className="text-sm text-indigo-800 dark:text-indigo-300 font-medium leading-relaxed">Swipe left on any transaction to delete it quickly, or tap + to add a new one.</p>
-        </div>
       </div>
 
     </div>
