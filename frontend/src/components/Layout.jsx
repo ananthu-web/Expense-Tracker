@@ -10,13 +10,16 @@ export default function Layout() {
       
       {/* Mobile Sidebar Ordering: md:order-1 (Left), Main: md:order-2 (Right). On mobile, Main: order-1 (Top), Sidebar: order-2 (Bottom) */}
       
-      <main className="flex-1 w-full order-1 md:order-2 overflow-y-auto px-4 py-6 md:p-10 relative z-10 scroll-smooth">
+      <main className="flex-1 w-full order-1 md:order-2 overflow-y-auto px-4 pt-6 pb-32 md:p-10 md:pb-10 relative z-10 scroll-smooth">
         <div className="max-w-[1400px] mx-auto h-full">
           <Outlet />
         </div>
       </main>
 
-      <div className="w-full md:w-[280px] shrink-0 z-50 order-2 md:order-1 border-t md:border-t-0 md:border-r border-slate-700/50 bg-slate-900 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] md:shadow-2xl">
+      <div 
+        className="fixed bottom-0 w-full md:relative md:w-[280px] shrink-0 z-[60] order-2 md:order-1 border-t md:border-t-0 md:border-r border-slate-700/50 bg-slate-900 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] md:shadow-2xl"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
+      >
         <Navigation />
       </div>
 
