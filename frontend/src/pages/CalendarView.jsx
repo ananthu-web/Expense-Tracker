@@ -10,7 +10,6 @@ export default function CalendarView() {
   const [currentDate, setCurrentDate] = useState(new Date()); 
   const [dailyMap, setDailyMap] = useState({});
   const [selectedDayISO, setSelectedDayISO] = useState(null);
-  const [loading, setLoading] = useState(false);
 
   // Deriving calendar bounds
   const currentYear = currentDate.getFullYear();
@@ -21,7 +20,6 @@ export default function CalendarView() {
   
   useEffect(() => {
     const fetchCalendar = async () => {
-      setLoading(true);
       try {
         const monthQuery = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
         const res = await axios.get(`/api/analytics/calendar?month=${monthQuery}`, {
@@ -30,12 +28,10 @@ export default function CalendarView() {
         setDailyMap(res.data);
       } catch (err) {
         console.error('Failed to fetch calendar heat map', err);
-      } finally {
-        setLoading(false);
       }
     };
     if (token) fetchCalendar();
-  }, [currentDate, token]);
+  }, [currentDate, currentMonth, currentYear, token]);
 
   const handlePrevMonth = () => {
     setCurrentDate(new Date(currentYear, currentMonth - 1, 1));

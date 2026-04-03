@@ -21,6 +21,7 @@ export default function Transactions() {
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (token) fetchTransactions(); }, [token]);
 
   const handleSubmit = async (e) => {
@@ -32,7 +33,7 @@ export default function Transactions() {
       setShowForm(false);
       setFormData({ amount: '', type: 'Expense', category: '', date: new Date().toISOString().split('T')[0], notes: '' });
       fetchTransactions();
-    } catch (e) {
+    } catch {
       toast.error('Failed to add transaction');
     }
   };
@@ -42,7 +43,7 @@ export default function Transactions() {
       await axios.delete(`/api/transactions/${id}`, { headers: { Authorization: `Bearer ${token}` } });
       toast.success('Transaction deleted');
       fetchTransactions();
-    } catch (e) {
+    } catch {
       toast.error('Failed to delete');
     }
   };
