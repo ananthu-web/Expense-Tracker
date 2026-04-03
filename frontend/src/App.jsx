@@ -10,6 +10,9 @@ import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import axios from 'axios';
 
+// Set base URL for API requests based on environment (essential for production)
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || '';
+
 const ProtectedRoute = ({ children }) => {
   const token = useAppStore((state) => state.token);
   return token ? children : <Navigate to="/login" />;
