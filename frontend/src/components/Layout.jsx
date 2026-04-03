@@ -10,8 +10,8 @@ export default function Layout() {
       
       {/* Mobile Sidebar Ordering: md:order-1 (Left), Main: md:order-2 (Right). On mobile, Main: order-1 (Top), Sidebar: order-2 (Bottom) */}
       
-      <main className="flex-1 w-full order-1 md:order-2 overflow-y-auto px-4 pt-6 pb-32 md:p-10 md:pb-10 relative z-10 scroll-smooth">
-        <div className="max-w-[1400px] mx-auto h-full">
+      <main className="flex-1 w-full order-1 md:order-2 overflow-y-auto relative z-10 scroll-smooth">
+        <div className="max-w-[1400px] mx-auto min-h-full px-4 pt-6 pb-[120px] md:p-10 md:pb-10">
           <Outlet />
         </div>
       </main>
