@@ -38,25 +38,25 @@ export default function CalendarView() {
   const selectedData = selectedDayISO ? dailyMap[selectedDayISO] : null;
 
   const CalendarGrid = () => (
-    <div className="bg-white rounded-b-[32px] md:rounded-[32px] px-5 pt-8 pb-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] shrink-0">
+    <div className="bg-white dark:bg-gray-800 rounded-b-[32px] md:rounded-[32px] px-5 pt-8 pb-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none dark:border dark:border-gray-700 shrink-0">
       {/* Month nav */}
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
             {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
           </h1>
-          <p className="text-xs text-slate-400 font-medium mt-1">Tap a day to see activity.</p>
+          <p className="text-xs text-slate-400 dark:text-gray-500 font-medium mt-1">Tap a day to see activity.</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => { setCurrentDate(new Date(currentYear, currentMonth - 1, 1)); setSelectedDayISO(null); }}
-            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-full border border-slate-100 transition-all"
+            className="p-2 bg-slate-50 dark:bg-gray-700 hover:bg-slate-100 dark:hover:bg-gray-600 text-slate-600 dark:text-gray-300 rounded-full border border-slate-100 dark:border-gray-600 transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={() => { setCurrentDate(new Date(currentYear, currentMonth + 1, 1)); setSelectedDayISO(null); }}
-            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-full border border-slate-100 transition-all"
+            className="p-2 bg-slate-50 dark:bg-gray-700 hover:bg-slate-100 dark:hover:bg-gray-600 text-slate-600 dark:text-gray-300 rounded-full border border-slate-100 dark:border-gray-600 transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -66,7 +66,7 @@ export default function CalendarView() {
       {/* Day headers */}
       <div className="grid grid-cols-7 gap-1 mb-2">
         {DAYS_SHORT.map((d, i) => (
-          <div key={i} className="text-center text-[10px] font-bold text-slate-400">{d}</div>
+          <div key={i} className="text-center text-[10px] font-bold text-slate-400 dark:text-gray-500">{d}</div>
         ))}
       </div>
 
@@ -82,18 +82,18 @@ export default function CalendarView() {
           const isSelected = selectedDayISO === iso;
           const isToday = iso === new Date().toISOString().split('T')[0];
 
-          let cellClass = 'bg-transparent text-slate-700 font-semibold';
-          if (d?.expense > d?.income) cellClass = 'bg-rose-50 text-rose-600 font-bold';
-          else if (d?.income >= d?.expense && d?.income > 0) cellClass = 'bg-emerald-50 text-emerald-600 font-bold';
-          else if (d) cellClass = 'bg-indigo-50 text-indigo-600 font-bold';
+          let cellClass = 'bg-transparent text-slate-700 dark:text-gray-300 font-semibold';
+          if (d?.expense > d?.income) cellClass = 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold';
+          else if (d?.income >= d?.expense && d?.income > 0) cellClass = 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold';
+          else if (d) cellClass = 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-bold';
 
           return (
             <button
               key={dayNum}
               onClick={() => setSelectedDayISO(iso)}
               className={`relative flex flex-col items-center justify-center rounded-2xl h-12 transition-all duration-200 ${cellClass}
-                ${isSelected ? 'ring-2 ring-indigo-500 ring-offset-2 scale-105 shadow-md z-10' : ''}
-                ${isToday && !isSelected ? 'ring-1 ring-indigo-300' : ''}`}
+                ${isSelected ? 'ring-2 ring-indigo-500 dark:ring-indigo-400 ring-offset-2 dark:ring-offset-gray-800 scale-105 shadow-md z-10' : ''}
+                ${isToday && !isSelected ? 'ring-1 ring-indigo-300 dark:ring-indigo-600' : ''}`}
             >
               <span className="text-[14px] leading-none">{dayNum}</span>
               {d && (
@@ -108,15 +108,15 @@ export default function CalendarView() {
       </div>
 
       {/* Legend */}
-      <div className="mt-5 flex justify-center gap-5 border-t border-slate-100 pt-4">
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
+      <div className="mt-5 flex justify-center gap-5 border-t border-slate-100 dark:border-gray-700 pt-4">
+        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide">
           <span className="w-2 h-2 bg-rose-400 rounded-full" /> Spending
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
+        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide">
           <span className="w-2 h-2 bg-emerald-400 rounded-full" /> Income
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
-          <span className="w-4 h-3 border border-indigo-300 rounded-sm inline-block" /> Today
+        <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-gray-500 uppercase tracking-wide">
+          <span className="w-4 h-3 border border-indigo-300 dark:border-indigo-600 rounded-sm inline-block" /> Today
         </div>
       </div>
     </div>
@@ -127,42 +127,42 @@ export default function CalendarView() {
     return (
       <div className={inPanel ? 'h-full flex flex-col' : ''}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-slate-800">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">
             {new Date(selectedDayISO).toLocaleDateString('default', { weekday: 'long', month: 'short', day: 'numeric' })}
           </h2>
-          <button onClick={() => setSelectedDayISO(null)} className="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-all">
+          <button onClick={() => setSelectedDayISO(null)} className="p-1.5 bg-slate-100 dark:bg-gray-700 hover:bg-slate-200 dark:hover:bg-gray-600 rounded-full text-slate-600 dark:text-gray-300 transition-all">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 mb-5">
-          <div className="bg-white border border-emerald-100 p-4 rounded-3xl shadow-sm">
+          <div className="bg-white dark:bg-gray-700 border border-emerald-100 dark:border-emerald-900/30 p-4 rounded-3xl shadow-sm">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400">Income</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-gray-400">Income</span>
               <ArrowUpRight className="w-4 h-4 text-emerald-500" />
             </div>
             <p className="text-xl font-bold text-emerald-500">₹{selectedData?.income.toFixed(2) || '0.00'}</p>
           </div>
-          <div className="bg-white border border-rose-100 p-4 rounded-3xl shadow-sm">
+          <div className="bg-white dark:bg-gray-700 border border-rose-100 dark:border-rose-900/30 p-4 rounded-3xl shadow-sm">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400">Expense</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-gray-400">Expense</span>
               <ArrowDownRight className="w-4 h-4 text-rose-500" />
             </div>
             <p className="text-xl font-bold text-rose-500">₹{selectedData?.expense.toFixed(2) || '0.00'}</p>
           </div>
         </div>
 
-        <div className={`bg-white p-5 rounded-3xl border border-slate-100 shadow-sm ${inPanel ? 'flex-1 overflow-y-auto no-scrollbar' : ''}`}>
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Transactions</h3>
+        <div className={`bg-white dark:bg-gray-700 p-5 rounded-3xl border border-slate-100 dark:border-gray-600 shadow-sm ${inPanel ? 'flex-1 overflow-y-auto no-scrollbar' : ''}`}>
+          <h3 className="text-xs font-bold text-slate-400 dark:text-gray-400 uppercase tracking-widest mb-4">Transactions</h3>
           {!selectedData || selectedData.transactions.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 text-sm">No activity today.</div>
+            <div className="py-10 text-center text-slate-400 dark:text-gray-500 text-sm">No activity today.</div>
           ) : (
             <div className="space-y-0">
               {selectedData.transactions.map(t => (
-                <div key={t._id} className="flex justify-between items-center py-3 border-b border-slate-50 last:border-0">
+                <div key={t._id} className="flex justify-between items-center py-3 border-b border-slate-50 dark:border-gray-600 last:border-0">
                   <div>
-                    <p className="text-slate-800 font-bold text-sm">{t.category}</p>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">{t.type}</p>
+                    <p className="text-slate-800 dark:text-white font-bold text-sm">{t.category}</p>
+                    <p className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase mt-0.5">{t.type}</p>
                   </div>
                   <p className={`font-bold text-base ${t.type === 'Expense' ? 'text-rose-500' : 'text-emerald-500'}`}>
                     {t.type === 'Expense' ? '-' : '+'}₹{t.amount.toFixed(2)}
@@ -179,7 +179,7 @@ export default function CalendarView() {
   return (
     <>
       {/* ── MOBILE: stacked ── */}
-      <div className="md:hidden flex flex-col h-full bg-slate-50 relative">
+      <div className="md:hidden flex flex-col h-full bg-slate-50 dark:bg-gray-900 relative">
         <CalendarGrid />
         <AnimatePresence>
           {selectedDayISO && (
@@ -200,16 +200,16 @@ export default function CalendarView() {
         <div className="flex-1 min-w-0">
           <CalendarGrid />
         </div>
-        <div className="w-[340px] xl:w-[380px] shrink-0 bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 min-h-[500px] flex flex-col">
+        <div className="w-[340px] xl:w-[380px] shrink-0 bg-white dark:bg-gray-800 rounded-[32px] p-6 shadow-sm border border-slate-100 dark:border-gray-700 min-h-[500px] flex flex-col">
           {selectedDayISO ? (
             <DayDetail inPanel />
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center">
-              <div className="w-16 h-16 bg-indigo-50 rounded-3xl flex items-center justify-center mb-4">
-                <ChevronRight className="w-8 h-8 text-indigo-300" />
+              <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/40 rounded-3xl flex items-center justify-center mb-4">
+                <ChevronRight className="w-8 h-8 text-indigo-300 dark:text-indigo-700" />
               </div>
-              <p className="font-bold text-slate-700">Select a Day</p>
-              <p className="text-sm text-slate-400 mt-1 max-w-[180px]">Click any date on the calendar to see its transactions.</p>
+              <p className="font-bold text-slate-700 dark:text-white">Select a Day</p>
+              <p className="text-sm text-slate-400 dark:text-gray-500 mt-1 max-w-[180px]">Click any date on the calendar to see its transactions.</p>
             </div>
           )}
         </div>

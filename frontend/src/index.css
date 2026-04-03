@@ -1,16 +1,34 @@
 @import "tailwindcss";
 
+/* ── Dark mode class-based variant (Tailwind v4) ─────────── */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Light mode CSS variables ───────────────────────────── */
 :root {
-  --background: #f4f5f9; /* Soft gray for the app background */
-  --foreground: #0f172a; /* Deep slate text */
-  --card: #ffffff; /* Clean white for cards */
+  --background: #f4f5f9;
+  --foreground: #0f172a;
+  --card: #ffffff;
   --card-border: rgba(0, 0, 0, 0.04);
-  --primary: #6366f1; /* Premium deep indigo */
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+}
+
+/* ── Dark mode CSS variables ────────────────────────────── */
+.dark {
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111827;
+  --card-border: rgba(255, 255, 255, 0.06);
+  --primary: #818cf8;
   --primary-foreground: #ffffff;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body {
@@ -22,6 +40,7 @@ body {
   min-height: 100vh;
   width: 100%;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #root {
@@ -54,6 +73,9 @@ body {
   background: #cbd5e1;
   border-radius: 8px;
 }
+.dark ::-webkit-scrollbar-thumb {
+  background: #374151;
+}
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
@@ -63,12 +85,19 @@ body {
   display: none;
 }
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Modern Input resets */
 input, select, textarea {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* Global transition for smooth theme switching */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: ease;
+  transition-duration: 200ms;
 }

@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useAppStore } from './store/useAppStore';
+import { useThemeStore } from './store/useThemeStore';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
@@ -30,13 +31,30 @@ axios.interceptors.response.use(
 );
 
 function App() {
+  const { isDark } = useThemeStore();
+
   return (
     <Router>
-      <Toaster position="top-center" reverseOrder={false} toastOptions={{
-        style: { background: '#fff', color: '#0f172a', borderRadius: '16px', boxShadow: '0 8px 30px rgba(0,0,0,0.08)', fontWeight: '600', fontSize: '14px', padding: '12px 16px', border: '1px solid #f1f5f9' },
-        success: { iconTheme: { primary: '#10b981', secondary: '#fff' } },
-        error: { iconTheme: { primary: '#f43f5e', secondary: '#fff' } }
-      }} />
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+        toastOptions={{
+          style: {
+            background: isDark ? '#1f2937' : '#fff',
+            color: isDark ? '#f1f5f9' : '#0f172a',
+            borderRadius: '16px',
+            boxShadow: isDark
+              ? '0 8px 30px rgba(0,0,0,0.3)'
+              : '0 8px 30px rgba(0,0,0,0.08)',
+            fontWeight: '600',
+            fontSize: '14px',
+            padding: '12px 16px',
+            border: isDark ? '1px solid #374151' : '1px solid #f1f5f9',
+          },
+          success: { iconTheme: { primary: '#10b981', secondary: isDark ? '#1f2937' : '#fff' } },
+          error: { iconTheme: { primary: '#f43f5e', secondary: isDark ? '#1f2937' : '#fff' } },
+        }}
+      />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

@@ -7,12 +7,14 @@ import {
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell
 } from 'recharts';
+import { useThemeStore } from '../store/useThemeStore';
 
 const PIE_COLORS = ['#6366f1', '#10b981', '#f43f5e', '#f59e0b', '#8b5cf6', '#0ea5e9'];
 const ICON_MAP = { AlertTriangle, Award, CheckCircle, TrendingUp, Tag, Calendar, ArrowDownCircle, ArrowUpCircle, Activity };
 
 export default function Dashboard() {
   const token = useAppStore(state => state.token);
+  const { isDark } = useThemeStore();
   const [data, setData] = useState(null);
   const [insights, setInsights] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState('');
@@ -39,7 +41,7 @@ export default function Dashboard() {
 
   if (!data) return (
     <div className="flex h-full w-full items-center justify-center pt-32">
-      <div className="animate-spin w-10 h-10 border-4 border-indigo-100 border-t-indigo-600 rounded-full" />
+      <div className="animate-spin w-10 h-10 border-4 border-indigo-100 dark:border-indigo-900 border-t-indigo-600 rounded-full" />
     </div>
   );
 
@@ -52,35 +54,39 @@ export default function Dashboard() {
     return 'Good Evening 🌙';
   };
 
+  // Chart colors for dark mode
+  const gridColor = isDark ? '#1f2937' : '#E2E8F0';
+  const tickColor = isDark ? '#6b7280' : '#94a3b8';
+  const tooltipBg = isDark ? '#1f2937' : '#ffffff';
+  const tooltipBorder = isDark ? '#374151' : 'transparent';
+  const tooltipLabelColor = isDark ? '#9ca3af' : '#94a3b8';
+  const tooltipItemColor = isDark ? '#f1f5f9' : '#0f172a';
+
   return (
-    /* ── px/pt adapts for desktop via md: ── */
     <div className="flex flex-col px-5 pt-8 pb-10 md:px-0 md:pt-0 space-y-6 animate-in fade-in duration-500">
 
       {/* ─── Header ─── */}
       <div className="flex justify-between items-center">
         <div>
-          <p className="text-slate-500 font-semibold text-sm">{getGreeting()}</p>
-          <h1 className="text-2xl font-bold text-slate-800">Your Overview</h1>
+          <p className="text-slate-500 dark:text-gray-400 font-semibold text-sm">{getGreeting()}</p>
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Your Overview</h1>
         </div>
         <div className="relative">
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="appearance-none bg-white border border-slate-200 text-slate-700 font-semibold py-2 pl-4 pr-9 rounded-2xl shadow-sm focus:outline-none text-sm"
+            className="appearance-none bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 font-semibold py-2 pl-4 pr-9 rounded-2xl shadow-sm focus:outline-none text-sm"
           >
             {availableMonths.map(m => {
               const [y, mm] = m.split('-');
               return <option key={m} value={m}>{new Date(y, mm - 1).toLocaleString('default', { month: 'short', year: 'numeric' })}</option>;
             })}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-gray-500 pointer-events-none" />
         </div>
       </div>
 
-      {/* ─── DESKTOP: Stats row of 3 cards + balance ─── */}
-      {/* ─── MOBILE: Single balance card ─── */}
-
-      {/* Balance Card — full width always */}
+      {/* Balance Card — always full width */}
       <div className="relative bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-[32px] p-7 text-white shadow-[0_12px_30px_rgba(99,102,241,0.25)] overflow-hidden">
         <div className="absolute -top-12 -right-12 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
         <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-indigo-400/20 rounded-full blur-xl" />
@@ -90,8 +96,6 @@ export default function Dashboard() {
             <Wallet className="w-5 h-5 text-indigo-200" />
           </div>
           <p className="text-4xl md:text-5xl font-extrabold tracking-tight mb-5">₹{summary.balance.toFixed(2)}</p>
-
-          {/* Desktop: 3 col stats, mobile: 2 col */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-4 border-t border-white/10">
             <div className="space-y-1">
               <div className="flex items-center gap-1 text-indigo-200 text-xs font-medium">
@@ -122,25 +126,25 @@ export default function Dashboard() {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <h3 className="text-sm font-bold text-slate-800">Smart Insights</h3>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-white">Smart Insights</h3>
           </div>
-          {/* Mobile: horizontal scroll chips, Desktop: auto-wrap grid */}
           <div className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar snap-x">
             {insights.map((insight, idx) => {
               const InsightIcon = ICON_MAP[insight.icon] || Activity;
-              let bgColor = 'bg-blue-50', iconColor = 'text-blue-500';
-              if (insight.type === 'danger') { bgColor = 'bg-rose-50'; iconColor = 'text-rose-500'; }
-              if (insight.type === 'success') { bgColor = 'bg-emerald-50'; iconColor = 'text-emerald-500'; }
-              if (insight.type === 'warning') { bgColor = 'bg-amber-50'; iconColor = 'text-amber-500'; }
+              let bgColor = 'bg-blue-50 dark:bg-blue-950/40';
+              let iconColor = 'text-blue-500';
+              if (insight.type === 'danger') { bgColor = 'bg-rose-50 dark:bg-rose-950/40'; iconColor = 'text-rose-500'; }
+              if (insight.type === 'success') { bgColor = 'bg-emerald-50 dark:bg-emerald-950/40'; iconColor = 'text-emerald-500'; }
+              if (insight.type === 'warning') { bgColor = 'bg-amber-50 dark:bg-amber-950/40'; iconColor = 'text-amber-500'; }
               return (
-                <div key={idx} className={`${bgColor} min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] flex-shrink-0 md:flex-shrink`}>
+                <div key={idx} className={`${bgColor} min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
                   <div className="flex items-start gap-3">
-                    <div className={`p-2 bg-white rounded-full shadow-sm ${iconColor} shrink-0`}>
+                    <div className={`p-2 bg-white dark:bg-gray-800 rounded-full shadow-sm ${iconColor} shrink-0`}>
                       <InsightIcon className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-800 leading-tight">{insight.title}</h4>
-                      <p className="text-[11px] text-slate-600 font-medium leading-relaxed mt-0.5">{insight.message}</p>
+                      <h4 className="text-xs font-bold text-slate-800 dark:text-white leading-tight">{insight.title}</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-gray-400 font-medium leading-relaxed mt-0.5">{insight.message}</p>
                     </div>
                   </div>
                 </div>
@@ -150,13 +154,13 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ─── Charts: stacked on mobile, side-by-side on desktop ─── */}
+      {/* ─── Charts ─── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         
         {/* Spending Breakdown */}
         {pieChartData.length > 0 && (
-          <div className="bg-white p-6 rounded-[24px] shadow-sm border border-slate-100">
-            <h3 className="text-sm font-bold text-slate-800 mb-4">Spending Breakdown</h3>
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4">Spending Breakdown</h3>
             <div className="h-[200px] w-full flex relative">
               <ResponsiveContainer width="50%" height="100%">
                 <PieChart>
@@ -172,9 +176,9 @@ export default function Dashboard() {
                   <div key={idx} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }} />
-                      <span className="text-xs font-semibold text-slate-700 truncate max-w-[80px]">{cat.name}</span>
+                      <span className="text-xs font-semibold text-slate-700 dark:text-gray-300 truncate max-w-[80px]">{cat.name}</span>
                     </div>
-                    <span className="text-xs font-bold text-slate-800">₹{cat.value.toFixed(0)}</span>
+                    <span className="text-xs font-bold text-slate-800 dark:text-white">₹{cat.value.toFixed(0)}</span>
                   </div>
                 ))}
               </div>
@@ -184,10 +188,10 @@ export default function Dashboard() {
 
         {/* Monthly Flow */}
         {trendData && trendData.length > 0 && (
-          <div className="bg-white p-6 rounded-[24px] shadow-sm border border-slate-100">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-slate-800">Monthly Flow</h3>
-              <div className="flex gap-3 text-[10px] font-bold text-slate-500">
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Monthly Flow</h3>
+              <div className="flex gap-3 text-[10px] font-bold text-slate-500 dark:text-gray-400">
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Income</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> Expense</span>
               </div>
@@ -195,14 +199,14 @@ export default function Dashboard() {
             <div className="h-[200px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={trendData} margin={{ top: 0, right: 0, left: -25, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8', fontWeight: 600 }} dy={8} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `₹${v}`} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: tickColor, fontWeight: 600 }} dy={8} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: tickColor }} tickFormatter={(v) => `₹${v}`} />
                   <RechartsTooltip
-                    cursor={{ fill: '#f8fafc', radius: 8 }}
-                    contentStyle={{ borderRadius: '14px', border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.10)', padding: '8px 14px' }}
-                    itemStyle={{ fontWeight: '600', fontSize: '12px' }}
-                    labelStyle={{ color: '#94a3b8', fontSize: '10px' }}
+                    cursor={{ fill: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc', radius: 8 }}
+                    contentStyle={{ borderRadius: '14px', border: `1px solid ${tooltipBorder}`, background: tooltipBg, boxShadow: '0 8px 30px rgba(0,0,0,0.15)', padding: '8px 14px' }}
+                    itemStyle={{ fontWeight: '600', fontSize: '12px', color: tooltipItemColor }}
+                    labelStyle={{ color: tooltipLabelColor, fontSize: '10px' }}
                   />
                   <Bar dataKey="Income" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={32} />
                   <Bar dataKey="Expense" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={32} />

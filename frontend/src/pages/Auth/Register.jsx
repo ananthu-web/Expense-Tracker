@@ -4,6 +4,7 @@ import { useAppStore } from '../../store/useAppStore';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 import { Wallet, ArrowRight, Mail, Lock, User, BarChart2, PieChart, Bell } from 'lucide-react';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const features = [
   { icon: BarChart2, text: 'Monthly trend analytics' },
@@ -36,8 +37,13 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl flex rounded-[32px] overflow-hidden shadow-2xl shadow-slate-200 bg-white min-h-[640px]">
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center p-4 transition-colors duration-300">
+      {/* Theme toggle in corner */}
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-5xl flex rounded-[32px] overflow-hidden shadow-2xl shadow-slate-200 dark:shadow-black/40 bg-white dark:bg-gray-900 min-h-[640px]">
 
         {/* ── Left Branding Panel (desktop only) ── */}
         <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 flex-col justify-between p-10 relative overflow-hidden">
@@ -89,20 +95,20 @@ export default function Register() {
           </div>
 
           {/* Form area */}
-          <div className="flex-1 flex flex-col justify-center px-8 md:px-12 py-10 -mt-5 md:mt-0 bg-white rounded-t-[28px] md:rounded-none">
+          <div className="flex-1 flex flex-col justify-center px-8 md:px-12 py-10 -mt-5 md:mt-0 bg-white dark:bg-gray-900 rounded-t-[28px] md:rounded-none">
             <div className="hidden md:block mb-8">
-              <h2 className="text-3xl font-extrabold text-slate-800">Create Account</h2>
-              <p className="text-slate-400 font-medium mt-1">Fill in the details below to get started.</p>
+              <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white">Create Account</h2>
+              <p className="text-slate-400 dark:text-gray-500 font-medium mt-1">Fill in the details below to get started.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 max-w-sm w-full mx-auto md:mx-0">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Full Name</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2">Full Name</label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 dark:text-gray-500" />
                   <input
                     type="text"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    className="w-full bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 dark:text-white font-medium placeholder:text-slate-300 dark:placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                     placeholder="John Doe"
                     value={name} onChange={e => setName(e.target.value)}
                     autoComplete="name"
@@ -111,12 +117,12 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Email</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2">Email</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 dark:text-gray-500" />
                   <input
                     type="email"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    className="w-full bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 dark:text-white font-medium placeholder:text-slate-300 dark:placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                     placeholder="name@example.com"
                     value={email} onChange={e => setEmail(e.target.value)}
                     autoComplete="email"
@@ -125,12 +131,12 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Password</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 dark:text-gray-500" />
                   <input
                     type="password"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    className="w-full bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 dark:text-white font-medium placeholder:text-slate-300 dark:placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
                     placeholder="Min. 6 characters"
                     value={password} onChange={e => setPassword(e.target.value)}
                     autoComplete="new-password"
@@ -152,14 +158,14 @@ export default function Register() {
             </form>
 
             <div className="flex items-center gap-4 my-5 max-w-sm w-full mx-auto md:mx-0">
-              <div className="flex-1 h-px bg-slate-200" />
-              <span className="text-xs text-slate-400 font-semibold">OR</span>
-              <div className="flex-1 h-px bg-slate-200" />
+              <div className="flex-1 h-px bg-slate-200 dark:bg-gray-700" />
+              <span className="text-xs text-slate-400 dark:text-gray-500 font-semibold">OR</span>
+              <div className="flex-1 h-px bg-slate-200 dark:bg-gray-700" />
             </div>
 
-            <p className="text-center md:text-left text-slate-600 font-medium text-sm max-w-sm mx-auto md:mx-0">
+            <p className="text-center md:text-left text-slate-600 dark:text-gray-400 font-medium text-sm max-w-sm mx-auto md:mx-0">
               Already have an account?{' '}
-              <Link to="/login" className="text-indigo-600 hover:text-indigo-700 font-bold ml-1">Sign in</Link>
+              <Link to="/login" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-bold ml-1">Sign in</Link>
             </p>
           </div>
         </div>
