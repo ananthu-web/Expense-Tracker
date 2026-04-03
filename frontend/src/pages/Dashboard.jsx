@@ -258,8 +258,8 @@ export default function Dashboard() {
                <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-6">
                  {pieChartData.slice(0, 6).map((cat, idx) => (
                    <div key={idx} className="flex items-center gap-2">
-                     <span className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}></span>
-                     <span className="text-[12px] font-bold text-slate-300 tracking-wide">{cat.name}</span>
+                     <span className="w-3 h-3 shrink-0 rounded-full shadow-sm" style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}></span>
+                     <span className="text-[12px] font-bold text-slate-300 tracking-wide truncate max-w-[120px]" title={cat.name}>{cat.name}</span>
                    </div>
                  ))}
                </div>
