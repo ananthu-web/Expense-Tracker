@@ -3,7 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../store/useAppStore';
 import toast from 'react-hot-toast';
 import axios from 'axios';
-import { Receipt, Mail, Lock, ArrowRight } from 'lucide-react';
+import { Wallet, ArrowRight, Mail, Lock, TrendingUp, Shield, Zap } from 'lucide-react';
+
+const features = [
+  { icon: TrendingUp, text: 'Smart spending insights' },
+  { icon: Shield, text: 'Secure & private' },
+  { icon: Zap, text: 'Instant expense tracking' },
+];
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -14,102 +20,133 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (email && password) {
-      setIsLoading(true);
-      try {
-        const { data } = await axios.post('/api/auth/login', { email, password });
-        setAuth({ name: data.name, email: data.email }, data.token);
-        toast.success(`Welcome back, ${data.name}!`);
-        navigate('/');
-      } catch (error) {
-        toast.error(error.response?.data?.message || 'Login failed');
-      } finally {
-        setIsLoading(false);
-      }
-    } else {
-      toast.error('Please enter email and password');
+    if (!email || !password) return toast.error('Please enter email and password');
+    setIsLoading(true);
+    try {
+      const { data } = await axios.post('/api/auth/login', { email, password });
+      setAuth({ name: data.name, email: data.email }, data.token);
+      toast.success(`Welcome back, ${data.name}! 👋`);
+      navigate('/');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Login failed');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-slate-900 overflow-hidden font-sans">
-      
-      {/* Decorative Left Side - Hidden on Mobile */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative overflow-hidden bg-slate-800/20 border-r border-slate-700/50">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-primary/20 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-[100px] translate-x-1/2 translate-y-1/2"></div>
-        
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-12 h-12 rounded-[16px] bg-gradient-to-br from-primary/30 to-purple-600/30 flex items-center justify-center shadow-[0_4px_20px_rgba(59,130,246,0.3)] border border-white/5">
-            <Receipt className="text-white w-6 h-6 border-white/50" />
-          </div>
-          <span className="text-2xl font-extrabold tracking-tight text-white">ExpenseTrack</span>
-        </div>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-5xl flex rounded-[32px] overflow-hidden shadow-2xl shadow-slate-200 bg-white min-h-[600px]">
 
-        <div className="relative z-10 mb-20 max-w-lg">
-          <h1 className="text-5xl font-extrabold text-white leading-[1.1] tracking-tight mb-6">
-            Smarter tracking.<br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">Better finances.</span>
-          </h1>
-          <p className="text-lg text-slate-400 leading-relaxed font-medium">
-            Join thousands of users controlling their financial future with real-time insights, stunning visualizations, and effortless budgeting tools.
-          </p>
-        </div>
-      </div>
+        {/* ── Left Branding Panel (desktop only) ── */}
+        <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 flex-col justify-between p-10 relative overflow-hidden">
+          <div className="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -left-10 w-48 h-48 bg-indigo-400/20 rounded-full blur-2xl" />
 
-      {/* Form Right Side */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 relative z-10">
-        <div className="w-full max-w-md">
-          <div className="text-center lg:text-left mb-10">
-            <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-              <div className="w-12 h-12 rounded-[16px] bg-gradient-to-br from-primary/30 to-purple-600/30 flex items-center justify-center border border-white/5 shadow-lg">
-                <Receipt className="text-white w-6 h-6 border-white/50" />
-              </div>
-              <span className="text-2xl font-extrabold tracking-tight text-white">ExpenseTrack</span>
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center">
+              <Wallet className="w-5 h-5 text-white" />
             </div>
-            
-            <h2 className="text-3xl font-extrabold text-white tracking-tight mb-2">Welcome Back</h2>
-            <p className="text-slate-400 font-medium">Log in to safely access your account.</p>
+            <span className="text-white font-extrabold text-lg">ExpenseTrack</span>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Email Address</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-slate-500 group-focus-within:text-primary transition-colors" />
+          <div className="relative z-10">
+            <h1 className="text-4xl font-extrabold text-white leading-tight mb-4">
+              Smarter tracking.<br />
+              <span className="text-indigo-200">Better finances.</span>
+            </h1>
+            <p className="text-indigo-200 font-medium text-base leading-relaxed mb-8">
+              Join thousands managing their money with real-time insights and beautiful visualizations.
+            </p>
+            <div className="space-y-3">
+              {features.map(({ icon: Icon, text }) => (
+                <div key={text} className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-white/15 rounded-xl flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4 text-white" />
+                  </div>
+                  <p className="text-indigo-100 text-sm font-semibold">{text}</p>
                 </div>
-                <input 
-                  type="email" 
-                  className="w-full bg-slate-900/50 border border-slate-700/80 rounded-[16px] py-4 pl-12 pr-4 text-white font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-inner placeholder:text-slate-600"
-                  placeholder="name@example.com"
-                  value={email} onChange={e => setEmail(e.target.value)}
-                />
-              </div>
+              ))}
             </div>
-            
-            <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Password</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-primary transition-colors" />
-                </div>
-                <input 
-                  type="password" 
-                  className="w-full bg-slate-900/50 border border-slate-700/80 rounded-[16px] py-4 pl-12 pr-4 text-white font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-inner placeholder:text-slate-600"
-                  placeholder="••••••••"
-                  value={password} onChange={e => setPassword(e.target.value)}
-                />
+          </div>
+
+          <p className="relative z-10 text-indigo-300 text-xs font-medium">© 2025 ExpenseTrack. All rights reserved.</p>
+        </div>
+
+        {/* ── Right Form Panel ── */}
+        <div className="flex-1 flex flex-col">
+          {/* Mobile top banner */}
+          <div className="md:hidden bg-gradient-to-br from-indigo-600 to-indigo-800 px-8 pt-14 pb-16 relative overflow-hidden shrink-0">
+            <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+            <div className="relative z-10">
+              <div className="w-12 h-12 bg-white/20 rounded-3xl flex items-center justify-center mb-4">
+                <Wallet className="w-6 h-6 text-white" />
               </div>
+              <h1 className="text-2xl font-extrabold text-white mb-1">Welcome Back</h1>
+              <p className="text-indigo-200 text-sm font-medium">Sign in to your account</p>
+            </div>
+          </div>
+
+          {/* Form area */}
+          <div className="flex-1 flex flex-col justify-center px-8 md:px-12 py-10 -mt-5 md:mt-0 bg-white rounded-t-[28px] md:rounded-none">
+            <div className="hidden md:block mb-8">
+              <h2 className="text-3xl font-extrabold text-slate-800">Welcome Back</h2>
+              <p className="text-slate-400 font-medium mt-1">Sign in to continue to your dashboard.</p>
             </div>
 
-            <button disabled={isLoading} type="submit" className="w-full mt-8 bg-primary hover:bg-blue-500 text-white font-bold tracking-wide py-4 px-6 rounded-[16px] transition-all active:scale-[0.98] shadow-[0_4px_15px_rgba(59,130,246,0.3)] hover:shadow-[0_6px_20px_rgba(59,130,246,0.4)] flex justify-center items-center gap-2 group disabled:opacity-50 disabled:active:scale-100">
-              {isLoading ? 'Authenticating...' : 'Sign In'} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </form>
+            <form onSubmit={handleSubmit} className="space-y-4 max-w-sm w-full mx-auto md:mx-0">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Email</label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <input
+                    type="email"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    placeholder="name@example.com"
+                    value={email} onChange={e => setEmail(e.target.value)}
+                    autoComplete="email"
+                  />
+                </div>
+              </div>
 
-          <p className="mt-8 text-center lg:text-left text-slate-400 font-medium">
-            Don't have an account? <Link to="/register" className="text-primary hover:text-blue-400 font-bold ml-1 hover:underline underline-offset-4">Create one</Link>
-          </p>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Password</label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <input
+                    type="password"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-[18px] py-4 pl-12 pr-4 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+                    placeholder="••••••••"
+                    value={password} onChange={e => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                  />
+                </div>
+              </div>
+
+              <button
+                disabled={isLoading}
+                type="submit"
+                className="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-6 rounded-[20px] transition-all active:scale-[0.98] shadow-[0_4px_15px_rgba(15,23,42,0.15)] flex justify-center items-center gap-2 group disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>Sign In <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></>
+                )}
+              </button>
+            </form>
+
+            <div className="flex items-center gap-4 my-5 max-w-sm w-full mx-auto md:mx-0">
+              <div className="flex-1 h-px bg-slate-200" />
+              <span className="text-xs text-slate-400 font-semibold">OR</span>
+              <div className="flex-1 h-px bg-slate-200" />
+            </div>
+
+            <p className="text-center md:text-left text-slate-600 font-medium text-sm max-w-sm mx-auto md:mx-0">
+              Don't have an account?{' '}
+              <Link to="/register" className="text-indigo-600 hover:text-indigo-700 font-bold ml-1">Create one free</Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

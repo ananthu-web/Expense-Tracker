@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --card: rgba(30, 41, 59, 0.6);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --primary: #3b82f6;
+  --background: #f4f5f9; /* Soft gray for the app background */
+  --foreground: #0f172a; /* Deep slate text */
+  --card: #ffffff; /* Clean white for cards */
+  --card-border: rgba(0, 0, 0, 0.04);
+  --primary: #6366f1; /* Premium deep indigo */
   --primary-foreground: #ffffff;
 }
 
@@ -21,6 +21,7 @@ body {
   padding: 0;
   min-height: 100vh;
   width: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
@@ -30,34 +31,44 @@ body {
   flex-direction: column;
 }
 
+/* Premium Card Styles */
 .glass-card {
   background: var(--card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--card-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  border-radius: 24px;
 }
 
 .text-glow {
-  text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+  text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: #cbd5e1;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #94a3b8;
 }
 
-/* Fix browser date picker styling for dark mode */
-.css-date-icon-invert::-webkit-calendar-picker-indicator {
-    filter: invert(1);
+/* Hide scrollbar for clean UI but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Modern Input resets */
+input, select, textarea {
+  -webkit-appearance: none;
+  appearance: none;
 }

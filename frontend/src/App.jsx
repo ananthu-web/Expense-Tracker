@@ -33,8 +33,9 @@ function App() {
   return (
     <Router>
       <Toaster position="top-center" reverseOrder={false} toastOptions={{
-        className: 'glass-card text-white',
-        style: { background: 'rgba(30, 41, 59, 0.9)', color: '#fff', backdropFilter: 'blur(12px)' }
+        style: { background: '#fff', color: '#0f172a', borderRadius: '16px', boxShadow: '0 8px 30px rgba(0,0,0,0.08)', fontWeight: '600', fontSize: '14px', padding: '12px 16px', border: '1px solid #f1f5f9' },
+        success: { iconTheme: { primary: '#10b981', secondary: '#fff' } },
+        error: { iconTheme: { primary: '#f43f5e', secondary: '#fff' } }
       }} />
       <Routes>
         <Route path="/login" element={<Login />} />
