@@ -110,10 +110,12 @@ export default function Welcome() {
                   className="w-full max-w-sm flex flex-col items-center text-center"
                 >
                   <div className="w-56 h-56 md:w-72 md:h-72 mb-6 flex items-center justify-center">
-                    <img 
+                    <motion.img 
                       src={slides[currentSlide].image} 
                       alt={slides[currentSlide].title}
-                      className="w-full h-full object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain rounded-3xl drop-shadow-2xl"
+                      whileHover={{ scale: 1.08 }}
+                      transition={{ duration: 0.8, ease: "easeOut" }}
                     />
                   </div>
                   <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white mb-3">
