@@ -10,6 +10,7 @@ import CalendarView from './pages/CalendarView';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import Welcome from './pages/Auth/Welcome';
+import Account from './pages/Account';
 import axios from 'axios';
 
 // Set base URL for API requests based on environment (essential for production)
@@ -66,6 +67,7 @@ function App() {
           <Route path="transactions" element={<Transactions />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="calendar" element={<CalendarView />} />
+          <Route path="account" element={<Account />} />
         </Route>
       </Routes>
     </Router>

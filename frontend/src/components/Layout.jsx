@@ -2,6 +2,8 @@ import { Outlet } from 'react-router-dom';
 import Navigation from './Navigation';
 import FloatingAddButton from './FloatingAddButton';
 import ThemeToggle from './ThemeToggle';
+import { User } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Layout() {
   return (
@@ -23,8 +25,16 @@ export default function Layout() {
               </div>
               <span className="text-sm font-extrabold text-slate-800 dark:text-white">ExpenseTrack</span>
             </div>
-            {/* Top-Right Toggle for Mobile */}
-            <ThemeToggle buttonSize="w-8 h-8" iconSize="w-4 h-4" rounded="rounded-full" />
+            {/* Top-Right Actions for Mobile */}
+            <div className="flex items-center gap-1">
+              <ThemeToggle buttonSize="w-8 h-8" iconSize="w-4 h-4" rounded="rounded-full" />
+              <Link 
+                to="/account"
+                className="w-8 h-8 flex items-center justify-center text-slate-500 bg-slate-100 dark:bg-gray-800 dark:text-gray-300 rounded-full active:scale-95 transition-all"
+              >
+                <User className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
 
           <main

@@ -10,44 +10,41 @@ const links = [
 ];
 
 /* ─── Mobile Bottom Tab Bar ─────────────────────────── */
-function MobileNav({ logout }) {
-  // Show 4 links evenly + logout (FAB sits in the center gap)
-  const mobileLinks = [links[0], links[1], links[2], links[3]];
+function MobileNav() {
+  const leftLinks = [links[0], links[1]]; // Dash, Trans
+  const rightLinks = [links[2], links[3]]; // Analytics, Cal
+
+  const renderLink = (link) => {
+    const Icon = link.icon;
+    return (
+      <NavLink
+        key={link.name}
+        to={link.path}
+        end={link.path === '/'}
+        className={({ isActive }) =>
+          `flex flex-col items-center justify-center gap-0.5 transition-all duration-300 min-w-[48px] py-1 ${
+            isActive
+              ? 'text-indigo-600 dark:text-indigo-400'
+              : 'text-slate-400 dark:text-gray-500'
+          }`
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <Icon className={`w-5 h-5 transition-transform duration-300 ${isActive ? 'scale-110' : 'scale-100'}`} />
+            <span className="text-[9px] font-bold">{link.name}</span>
+          </>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
-    <nav className="w-full h-[70px] flex items-center justify-around px-2">
-      {mobileLinks.map((link) => {
-        const Icon = link.icon;
-        return (
-          <NavLink
-            key={link.name}
-            to={link.path}
-            end={link.path === '/'}
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 transition-all duration-300 min-w-[48px] py-1 ${
-                isActive
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-400 dark:text-gray-500'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <Icon className={`w-5 h-5 transition-transform duration-300 ${isActive ? 'scale-110' : 'scale-100'}`} />
-                <span className="text-[9px] font-bold">{link.name}</span>
-              </>
-            )}
-          </NavLink>
-        );
-      })}
-
-      <button
-        onClick={logout}
-        className="flex flex-col items-center justify-center min-w-[48px] py-1 text-slate-400 dark:text-gray-500 hover:text-rose-500 dark:hover:text-rose-400 transition-all gap-0.5"
-      >
-        <LogOut className="w-5 h-5" />
-        <span className="text-[9px] font-bold">Logout</span>
-      </button>
+    <nav className="w-full h-[70px] flex items-center justify-evenly px-2">
+      {leftLinks.map(renderLink)}
+      {/* Empty space for FAB */}
+      <div className="w-[56px] h-full pointer-events-none shrink-0" />
+      {rightLinks.map(renderLink)}
     </nav>
   );
 }
@@ -118,5 +115,5 @@ function DesktopNav({ logout }) {
 /* ─── Export ─────────────────────────────────────────── */
 export default function Navigation({ desktop = false }) {
   const logout = useAppStore((state) => state.logout);
-  return desktop ? <DesktopNav logout={logout} /> : <MobileNav logout={logout} />;
+  return desktop ? <DesktopNav logout={logout} /> : <MobileNav />;
 }
