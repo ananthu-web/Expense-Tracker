@@ -31,7 +31,10 @@ export default function Welcome() {
   return (
     <div className="fixed inset-0 bg-white dark:bg-[#0B1220] flex flex-col transition-colors duration-300 overflow-hidden">
       {/* Top Header */}
-      <div className="absolute top-0 w-full p-6 flex justify-between items-center z-50">
+      <div 
+        className="absolute top-0 w-full px-6 pb-6 flex justify-between items-center z-50"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}
+      >
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
             <span className="text-white text-xs font-black">ET</span>
