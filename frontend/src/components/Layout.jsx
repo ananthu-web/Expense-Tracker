@@ -13,7 +13,10 @@ export default function Layout() {
         <div className="w-full max-w-md h-[100dvh] flex flex-col relative bg-white dark:bg-gray-900 shadow-2xl overflow-hidden sm:border-x border-slate-200 dark:border-gray-800">
 
           {/* ── Mobile Top Header ── */}
-          <div className="flex-shrink-0 flex items-center justify-between px-5 pt-safe pt-4 pb-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-slate-100 dark:border-gray-800 z-30">
+          <div
+            className="flex-shrink-0 flex items-center justify-between px-5 pb-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-slate-100 dark:border-gray-800 z-30"
+            style={{ paddingTop: 'max(16px, env(safe-area-inset-top))' }}
+          >
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
                 <span className="text-white text-xs font-black">ET</span>
@@ -33,7 +36,10 @@ export default function Layout() {
 
           <FloatingAddButton />
 
-          <div className="absolute bottom-0 w-full z-[60] bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-slate-100 dark:border-gray-800">
+          <div
+            className="absolute bottom-0 w-full z-[60] bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-slate-100 dark:border-gray-800"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+          >
             <Navigation />
           </div>
         </div>
