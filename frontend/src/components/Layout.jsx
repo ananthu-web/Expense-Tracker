@@ -15,7 +15,7 @@ export default function Layout() {
           {/* ── Mobile Top Header ── */}
           <div
             className="flex-shrink-0 flex items-center justify-between px-5 pb-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-slate-100 dark:border-gray-800 z-30"
-            style={{ paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}
+            style={{ paddingTop: 'calc(env(safe-area-inset-top) + 28px)' }}
           >
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
