@@ -61,7 +61,11 @@ export default function Account() {
         </div>
         {!isEditing && (
           <button
-            onClick={() => setIsEditing(true)}
+            onClick={() => {
+              setName(user?.name || '');
+              setEmail(user?.email || '');
+              setIsEditing(true);
+            }}
             className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors bg-indigo-50 dark:bg-indigo-500/10 px-4 py-2 rounded-xl"
           >
             Edit Profile
