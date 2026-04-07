@@ -265,10 +265,10 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
   /* ── Mobile FAB + bottom sheet ── */
   return (
     <>
-      {/* FAB sits nested gracefully into the nav bar gap */}
+      {/* FAB sits above the nav bar */}
       <div 
         className="absolute left-1/2 -translate-x-1/2 z-[70]"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 36px)' }}
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 84px)' }}
       >
         <button
           onClick={() => setIsOpen(!isOpen)}
