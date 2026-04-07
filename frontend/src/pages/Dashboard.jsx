@@ -57,9 +57,10 @@ export default function Dashboard() {
 
   const getGreeting = () => {
     const h = new Date().getHours();
-    if (h < 12) return 'Good Morning ☀️';
-    if (h < 18) return 'Good Afternoon 🌤️';
-    return 'Good Evening 🌙';
+    if (h >= 5 && h < 12) return 'Good Morning ☀️';
+    if (h >= 12 && h < 18) return 'Good Afternoon 🌤️';
+    if (h >= 18 && h < 22) return 'Good Evening 🌙';
+    return 'Good Night 🌙'; // 10 PM to 4:59 AM
   };
 
   // Chart colors for dark mode
