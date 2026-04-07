@@ -96,17 +96,23 @@ function DesktopNav({ logout }) {
         })}
       </nav>
 
-      {/* Bottom: Logout */}
+      {/* Bottom: Account / Settings */}
       <div className="border-t border-slate-100 dark:border-gray-800 pt-4 mt-4">
-        <button
-          onClick={logout}
-          className="flex items-center gap-3 px-4 py-3 w-full rounded-2xl text-sm font-semibold text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all"
+        <NavLink
+          to="/account"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-4 py-3 w-full rounded-2xl text-sm font-semibold transition-all ${
+              isActive
+                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400'
+                : 'text-slate-500 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 hover:text-slate-800 dark:hover:text-white'
+            }`
+          }
         >
-          <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40">
-            <LogOut className="w-4 h-4" />
+          <div className="p-2 rounded-xl bg-slate-100 dark:bg-gray-800">
+            <User className="w-4 h-4" />
           </div>
-          Sign Out
-        </button>
+          Account Details
+        </NavLink>
       </div>
     </div>
   );

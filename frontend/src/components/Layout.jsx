@@ -71,6 +71,13 @@ export default function Layout() {
             <h2 className="text-sm font-bold text-slate-400 dark:text-gray-500 tracking-widest uppercase">ExpenseTrack</h2>
             <div className="flex items-center gap-3">
               <ThemeToggle />
+              <Link 
+                to="/account"
+                className="w-10 h-10 flex items-center justify-center text-slate-500 bg-slate-100 dark:bg-gray-800 dark:text-gray-300 rounded-full hover:bg-slate-200 dark:hover:bg-gray-700 transition-all"
+                title="Account Settings"
+              >
+                <User className="w-5 h-5" />
+              </Link>
               <FloatingAddButton desktopMode />
             </div>
           </div>
