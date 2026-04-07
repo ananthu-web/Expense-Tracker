@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, PieChart, Calendar as CalendarIcon, LogOut, Receipt, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, PieChart, Calendar as CalendarIcon, LogOut, Receipt, TrendingUp, User } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 
 const links = [
