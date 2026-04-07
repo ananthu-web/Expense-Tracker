@@ -33,7 +33,7 @@ export default function Welcome() {
       {/* Top Header */}
       <div 
         className="absolute top-0 w-full px-6 pb-6 flex justify-between items-center z-50"
-        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}
+        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 8px)' }}
       >
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
@@ -100,7 +100,8 @@ export default function Welcome() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.4 }}
-            className="flex-1 flex flex-col justify-between pt-32 pb-12 px-6"
+            className="flex-1 flex flex-col justify-between pt-32 px-6"
+            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 32px)' }}
           >
             <div className="flex-1 flex flex-col items-center justify-center relative">
               <AnimatePresence mode="wait">
