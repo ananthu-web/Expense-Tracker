@@ -38,7 +38,7 @@ export default function Layout() {
 
           <div
             className="absolute bottom-0 w-full z-[60] bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-slate-100 dark:border-gray-800"
-            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 6px)' }}
           >
             <Navigation />
           </div>

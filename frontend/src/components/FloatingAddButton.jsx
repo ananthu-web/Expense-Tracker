@@ -266,7 +266,10 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
   return (
     <>
       {/* FAB sits above the nav bar */}
-      <div className="absolute bottom-[78px] left-1/2 -translate-x-1/2 z-[70]">
+      <div 
+        className="absolute left-1/2 -translate-x-1/2 z-[70]"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 84px)' }}
+      >
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`w-14 h-14 active:scale-95 text-white rounded-full flex items-center justify-center shadow-[0_8px_28px_rgba(99,102,241,0.45)] transition-all duration-300 ${isOpen
