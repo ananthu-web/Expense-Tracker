@@ -2,6 +2,8 @@ import { Outlet } from 'react-router-dom';
 import Navigation from './Navigation';
 import FloatingAddButton from './FloatingAddButton';
 import ThemeToggle from './ThemeToggle';
+import { useAppStore } from '../store/useAppStore';
+import { LogOut } from 'lucide-react';
 
 export default function Layout() {
   return (
@@ -23,8 +25,16 @@ export default function Layout() {
               </div>
               <span className="text-sm font-extrabold text-slate-800 dark:text-white">ExpenseTrack</span>
             </div>
-            {/* Top-Right Toggle for Mobile */}
-            <ThemeToggle buttonSize="w-8 h-8" iconSize="w-4 h-4" rounded="rounded-full" />
+            {/* Top-Right Actions for Mobile */}
+            <div className="flex items-center gap-1">
+              <ThemeToggle buttonSize="w-8 h-8" iconSize="w-4 h-4" rounded="rounded-full" />
+              <button 
+                onClick={() => useAppStore.getState().logout()} 
+                className="w-8 h-8 flex items-center justify-center text-rose-500 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-400 rounded-full active:scale-95 transition-all"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <main
