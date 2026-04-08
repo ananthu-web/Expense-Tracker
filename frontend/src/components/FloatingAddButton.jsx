@@ -15,6 +15,7 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [customCategory, setCustomCategory] = useState('');
+  const [notes, setNotes] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [loading, setLoading] = useState(false);
   const token = useAppStore(state => state.token);
@@ -26,6 +27,7 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
     setAmount('');
     setCategory('');
     setCustomCategory('');
+    setNotes('');
     setType('Expense');
     setDate(new Date().toISOString().split('T')[0]);
   }, []);
@@ -63,6 +65,7 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
         amount: parsedAmount,
         category: finalCategory,
         date,
+        notes: notes.trim(),
       };
       await axios.post('/api/transactions', payload, {
         headers: { Authorization: `Bearer ${token}` },
@@ -83,6 +86,18 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
 
   const categories = type === 'Expense' ? expenseCategories : incomeCategories;
   const isExpense = type === 'Expense';
+
+  const getPlaceholderForCategory = (cat) => {
+    switch (cat) {
+      case 'Entertainment': return 'e.g., Movie, Concert, Gaming...';
+      case 'Creditors': return 'Who do you owe? (e.g., John, Bank)';
+      case 'Debtors': return 'Who owes you? (e.g., Alice, Client)';
+      case 'Bills': return 'What kind of bill? (Electricity, Water)';
+      case 'Food': return 'e.g., Groceries, Restaurant, Snacks';
+      case 'Shopping': return 'e.g., Clothes, Electronics...';
+      default: return 'Add a note... (optional)';
+    }
+  };
 
   const renderFormContent = () => (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -188,6 +203,17 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Notes / Sub-category Details */}
+        <div className="mt-3">
+          <input
+            type="text"
+            placeholder={getPlaceholderForCategory(category === 'Other' ? customCategory : category)}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent border-slate-200 dark:border-gray-700 py-3 px-4 rounded-xl outline-none transition-all text-slate-800 dark:text-white font-medium text-sm focus:border-indigo-400 dark:focus:border-indigo-500 placeholder:text-slate-400 dark:placeholder:text-gray-500"
+          />
+        </div>
       </div>
 
       {/* Submit */}

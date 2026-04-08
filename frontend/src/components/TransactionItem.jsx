@@ -72,7 +72,7 @@ export default function TransactionItem({ transaction, onDelete, onEdit }) {
         dragElastic={0.2}
         onDragEnd={dragEnd}
         style={{ x }}
-        className="relative bg-white dark:bg-gray-800 p-4 rounded-[20px] shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none border border-slate-100 dark:border-gray-700 flex items-center justify-between z-10 touch-pan-y"
+        className="group relative bg-white dark:bg-gray-800 p-4 rounded-[20px] shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none border border-slate-100 dark:border-gray-700 flex items-center justify-between z-10 touch-pan-y"
       >
         <div className="flex items-center gap-4">
           <div className={`p-3 rounded-2xl flex items-center justify-center ${isIncome ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'}`}>
@@ -80,17 +80,40 @@ export default function TransactionItem({ transaction, onDelete, onEdit }) {
           </div>
           <div className="flex flex-col">
             <h4 className="font-bold text-slate-800 dark:text-white text-base">{transaction.category}</h4>
+            {transaction.notes && (
+              <p className="text-sm font-medium text-slate-600 dark:text-gray-300 mt-0.5 line-clamp-1">{transaction.notes}</p>
+            )}
             <p className="text-xs font-medium text-slate-400 dark:text-gray-500 mt-0.5">
               {format(new Date(transaction.date), 'MMM dd, yyyy')}
             </p>
           </div>
         </div>
         
-        <div className="flex flex-col items-end">
-          <p className={`font-black text-lg tracking-tight ${isIncome ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-800 dark:text-white'}`}>
-             {isIncome ? '+' : '-'}₹{transaction.amount.toFixed(2)}
-          </p>
-          <div className="w-1 h-1 rounded-full bg-slate-200 dark:bg-gray-600 mt-2"></div>
+        <div className="flex items-center gap-3">
+          {/* Desktop Hover Actions */}
+          <div className="hidden md:flex opacity-0 group-hover:opacity-100 transition-opacity gap-1.5 mr-2">
+            <button 
+              onClick={() => { if (onEdit) onEdit(transaction); }}
+              className="p-2 text-slate-400 hover:text-blue-500 bg-slate-50 hover:bg-blue-50 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all"
+              title="Edit"
+            >
+              <Edit2 className="w-4 h-4" />
+            </button>
+            <button 
+              onClick={() => { setIsDeleting(true); setTimeout(() => onDelete(transaction._id), 300); }}
+              className="p-2 text-slate-400 hover:text-rose-500 bg-slate-50 hover:bg-rose-50 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition-all"
+              title="Delete"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex flex-col items-end">
+            <p className={`font-black text-lg tracking-tight ${isIncome ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-800 dark:text-white'}`}>
+               {isIncome ? '+' : '-'}₹{transaction.amount.toFixed(2)}
+            </p>
+            <div className="w-1 h-1 rounded-full bg-slate-200 dark:bg-gray-600 mt-2"></div>
+          </div>
         </div>
       </motion.div>
     </div>

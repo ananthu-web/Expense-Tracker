@@ -4,6 +4,7 @@ import { useAppStore } from '../store/useAppStore';
 import toast from 'react-hot-toast';
 import { Filter, Search, Receipt, ChevronDown } from 'lucide-react';
 import TransactionItem from '../components/TransactionItem';
+import EditTransactionModal from '../components/EditTransactionModal';
 
 export default function Transactions() {
   const token = useAppStore(state => state.token);
@@ -12,6 +13,7 @@ export default function Transactions() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
+  const [editingTransaction, setEditingTransaction] = useState(null);
 
   const fetchTransactions = async () => {
     try {
@@ -41,7 +43,13 @@ export default function Transactions() {
     }
   };
 
-  const handleEdit = () => toast('Editing coming soon!', { icon: '✏️' });
+  const handleEdit = (transaction) => {
+    setEditingTransaction(transaction);
+  };
+  
+  const handleTransactionUpdated = (updatedTx) => {
+    setTransactions(prev => prev.map(t => t._id === updatedTx._id ? updatedTx : t));
+  };
 
   const availableMonthsSet = new Set(transactions.map(t => t.date.substring(0, 7)));
   availableMonthsSet.add(currentMonthStr);
@@ -192,6 +200,12 @@ export default function Transactions() {
 
       </div>
 
+      <EditTransactionModal 
+        isOpen={!!editingTransaction}
+        transaction={editingTransaction}
+        onClose={() => setEditingTransaction(null)}
+        onTransactionUpdated={handleTransactionUpdated}
+      />
     </div>
   );
 }
