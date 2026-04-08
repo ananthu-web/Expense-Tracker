@@ -6,7 +6,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAppStore } from '../store/useAppStore';
 
-const expenseCategories = ['Food', 'Petrol', 'Utilities', 'Shopping', 'Entertainment', 'Health', 'Bills', 'Other'];
+const expenseCategories = ['Food', 'Petrol', 'Utilities', 'Shopping', 'Entertainment', 'Health', 'Bills', 'Creditors', 'Debtors', 'Other'];
 const incomeCategories = ['Salary', 'Freelance', 'Investment', 'Gift', 'Business', 'Other'];
 
 export default function FloatingAddButton({ desktopMode = false, onTransactionAdded }) {
@@ -93,8 +93,8 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
           type="button"
           onClick={() => setType('Expense')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${isExpense
-              ? 'bg-rose-500 text-white shadow-sm'
-              : 'text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-white'
+            ? 'bg-rose-500 text-white shadow-sm'
+            : 'text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-white'
             }`}
         >
           <TrendingDown className="w-4 h-4" /> Expense
@@ -103,8 +103,8 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
           type="button"
           onClick={() => setType('Income')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${!isExpense
-              ? 'bg-emerald-500 text-white shadow-sm'
-              : 'text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-white'
+            ? 'bg-emerald-500 text-white shadow-sm'
+            : 'text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-white'
             }`}
         >
           <TrendingUp className="w-4 h-4" /> Income
@@ -125,8 +125,8 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
           onChange={(e) => setAmount(e.target.value)}
           placeholder="0.00"
           className={`w-full text-3xl font-bold bg-slate-50 dark:bg-gray-800 py-4 pl-10 pr-4 rounded-2xl outline-none border-2 transition-all placeholder:text-slate-300 dark:placeholder:text-gray-600 dark:text-white ${isExpense
-              ? 'focus:border-rose-400 dark:focus:border-rose-500 border-slate-200 dark:border-gray-700'
-              : 'focus:border-emerald-400 dark:focus:border-emerald-500 border-slate-200 dark:border-gray-700'
+            ? 'focus:border-rose-400 dark:focus:border-rose-500 border-slate-200 dark:border-gray-700'
+            : 'focus:border-emerald-400 dark:focus:border-emerald-500 border-slate-200 dark:border-gray-700'
             }`}
         />
       </div>
@@ -158,17 +158,17 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
               type="button"
               onClick={() => setCategory(cat)}
               className={`py-2 px-1 rounded-xl text-xs font-bold transition-all truncate ${category === cat
-                  ? isExpense
-                    ? 'bg-rose-500 text-white shadow-sm'
-                    : 'bg-emerald-500 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:bg-slate-200 dark:hover:bg-gray-700'
+                ? isExpense
+                  ? 'bg-rose-500 text-white shadow-sm'
+                  : 'bg-emerald-500 text-white shadow-sm'
+                : 'bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:bg-slate-200 dark:hover:bg-gray-700'
                 }`}
             >
               {cat}
             </button>
           ))}
         </div>
-        
+
         {/* Custom Category Field (Only visible when 'Other' is selected) */}
         <AnimatePresence>
           {category === 'Other' && (
@@ -195,8 +195,8 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
         type="submit"
         disabled={loading || !amount || !category}
         className={`w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-40 active:scale-[0.98] transition-all text-white ${isExpense
-            ? 'bg-rose-500 hover:bg-rose-600 shadow-lg shadow-rose-200 dark:shadow-rose-900/30'
-            : 'bg-emerald-500 hover:bg-emerald-600 shadow-lg shadow-emerald-200 dark:shadow-emerald-900/30'
+          ? 'bg-rose-500 hover:bg-rose-600 shadow-lg shadow-rose-200 dark:shadow-rose-900/30'
+          : 'bg-emerald-500 hover:bg-emerald-600 shadow-lg shadow-emerald-200 dark:shadow-emerald-900/30'
           }`}
       >
         {loading ? (
@@ -266,15 +266,15 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
   return (
     <>
       {/* FAB sits nested gracefully into the nav bar gap */}
-      <div 
+      <div
         className="absolute left-1/2 -translate-x-1/2 z-[70]"
         style={{ bottom: 'calc(env(safe-area-inset-bottom) + 36px)' }}
       >
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`w-14 h-14 active:scale-95 text-white rounded-full flex items-center justify-center shadow-[0_8px_28px_rgba(99,102,241,0.45)] transition-all duration-300 ${isOpen
-              ? 'bg-slate-700 dark:bg-gray-600'
-              : 'bg-indigo-600 hover:bg-indigo-700'
+            ? 'bg-slate-700 dark:bg-gray-600'
+            : 'bg-indigo-600 hover:bg-indigo-700'
             }`}
         >
           <motion.div animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.2 }}>
