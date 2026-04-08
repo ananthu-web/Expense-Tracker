@@ -162,7 +162,8 @@ export default function CalendarView() {
                 <div key={t._id} className="flex justify-between items-center py-3 border-b border-slate-50 dark:border-gray-600 last:border-0 min-w-0 gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-slate-800 dark:text-white font-bold text-sm truncate">{t.category}</p>
-                    <p className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase mt-0.5">{t.type}</p>
+                    {t.notes && <p className="text-[11px] font-medium text-slate-500 dark:text-gray-400 mt-0.5 line-clamp-1">{t.notes}</p>}
+                    <p className="text-[10px] text-slate-300 dark:text-gray-600 font-bold uppercase mt-1">{t.type}</p>
                   </div>
                   <p className={`font-bold text-base shrink-0 ${t.type === 'Expense' ? 'text-rose-500' : 'text-emerald-500'}`}>
                     {t.type === 'Expense' ? '-' : '+'}₹{t.amount.toFixed(2)}
