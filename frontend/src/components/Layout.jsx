@@ -39,7 +39,7 @@ export default function Layout() {
 
           <main
             className="flex-1 w-full overflow-y-auto overflow-x-hidden relative z-10 scroll-smooth no-scrollbar"
-            style={{ paddingBottom: '90px' }}
+            style={{ paddingBottom: 'max(calc(env(safe-area-inset-bottom) + 90px), 110px)' }}
           >
             <Outlet />
           </main>
@@ -48,7 +48,7 @@ export default function Layout() {
 
           <div
             className="absolute bottom-0 w-full z-[60] bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-slate-100 dark:border-gray-800"
-            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 6px)' }}
+            style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}
           >
             <Navigation />
           </div>

@@ -44,7 +44,7 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center p-4 transition-colors duration-300">
       {/* Theme toggle in corner */}
-      <div 
+      <div
         className="fixed right-4 z-50"
         style={{ top: 'calc(env(safe-area-inset-top) + 16px)' }}
       >
