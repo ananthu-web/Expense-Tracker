@@ -11,6 +11,7 @@ import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import Welcome from './pages/Auth/Welcome';
 import Account from './pages/Account';
+import WakeUpScreen from './components/WakeUpScreen';
 import axios from 'axios';
 
 // Set base URL for API requests based on environment (essential for production)
@@ -27,6 +28,10 @@ axios.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       useAppStore.getState().logout();
+    }
+    // Catch generic Network Errors (like Render 521/sleep timeouts)
+    if (!error.response && error.message === 'Network Error') {
+      useAppStore.getState().setServerAwake(false);
     }
     return Promise.reject(error);
   }
@@ -60,6 +65,9 @@ function App() {
           error: { iconTheme: { primary: '#f43f5e', secondary: isDark ? '#1f2937' : '#fff' } },
         }}
       />
+      
+      <WakeUpScreen />
+
       <Routes>
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/login" element={<Login />} />

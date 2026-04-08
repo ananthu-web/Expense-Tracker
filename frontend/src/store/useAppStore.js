@@ -13,4 +13,6 @@ export const useAppStore = create((set) => ({
     localStorage.removeItem('user');
     set({ user: null, token: null });
   },
+  isServerAwake: true,
+  setServerAwake: (status) => set({ isServerAwake: status }),
 }));
