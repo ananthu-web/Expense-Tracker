@@ -79,10 +79,12 @@ export default function Dashboard() {
       {/* ─── Header ─── */}
       <div className="flex justify-between items-center">
         <div>
-          <p className="text-slate-500 dark:text-gray-400 font-semibold text-sm">{getGreeting()}</p>
-          {firstName && (
-            <p className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 leading-tight">{firstName}! 👋</p>
-          )}
+          <p className="font-semibold text-sm leading-snug">
+            <span className="text-slate-500 dark:text-gray-400">{getGreeting()} </span>
+            {firstName && (
+              <span className="text-indigo-600 dark:text-indigo-400">{firstName}! 👋</span>
+            )}
+          </p>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Your Overview</h1>
         </div>
         <div className="relative">
