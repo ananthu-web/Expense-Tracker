@@ -59,11 +59,10 @@ export default function Dashboard() {
 
   const getGreeting = () => {
     const h = new Date().getHours();
-    const name = firstName ? `, ${firstName}` : '';
-    if (h >= 5 && h < 12) return `Good Morning${name} ☀️`;
-    if (h >= 12 && h < 18) return `Good Afternoon${name} 🌤️`;
-    if (h >= 18 && h < 22) return `Good Evening${name} 🌙`;
-    return `Good Night${name} 🌙`; // 10 PM to 4:59 AM
+    if (h >= 5 && h < 12) return 'Good Morning ☀️';
+    if (h >= 12 && h < 18) return 'Good Afternoon 🌤️';
+    if (h >= 18 && h < 22) return 'Good Evening 🌙';
+    return 'Good Night 🌙'; // 10 PM to 4:59 AM
   };
 
   // Chart colors for dark mode
@@ -81,6 +80,9 @@ export default function Dashboard() {
       <div className="flex justify-between items-center">
         <div>
           <p className="text-slate-500 dark:text-gray-400 font-semibold text-sm">{getGreeting()}</p>
+          {firstName && (
+            <p className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 leading-tight">{firstName}! 👋</p>
+          )}
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Your Overview</h1>
         </div>
         <div className="relative">
