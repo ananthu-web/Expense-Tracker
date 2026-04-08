@@ -14,6 +14,8 @@ const ICON_MAP = { AlertTriangle, Award, CheckCircle, TrendingUp, Tag, Calendar,
 
 export default function Dashboard() {
   const token = useAppStore(state => state.token);
+  const user = useAppStore(state => state.user);
+  const firstName = user?.name?.split(' ')[0] || '';
   const { isDark } = useThemeStore();
   const [data, setData] = useState(null);
   const [insights, setInsights] = useState([]);
@@ -57,10 +59,11 @@ export default function Dashboard() {
 
   const getGreeting = () => {
     const h = new Date().getHours();
-    if (h >= 5 && h < 12) return 'Good Morning ☀️';
-    if (h >= 12 && h < 18) return 'Good Afternoon 🌤️';
-    if (h >= 18 && h < 22) return 'Good Evening 🌙';
-    return 'Good Night 🌙'; // 10 PM to 4:59 AM
+    const name = firstName ? `, ${firstName}` : '';
+    if (h >= 5 && h < 12) return `Good Morning${name} ☀️`;
+    if (h >= 12 && h < 18) return `Good Afternoon${name} 🌤️`;
+    if (h >= 18 && h < 22) return `Good Evening${name} 🌙`;
+    return `Good Night${name} 🌙`; // 10 PM to 4:59 AM
   };
 
   // Chart colors for dark mode
