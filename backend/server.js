@@ -11,7 +11,25 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+const allowedOrigins = [
+  'https://expense-tracker-xi-mauve-74.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000'
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
@@ -31,13 +49,21 @@ if (!process.env.MONGO_URI || process.env.MONGO_URI.trim() === '') {
   console.warn('⚠️  MONGO_URI is missing from .env. The server is skipping database connection.');
   app.listen(PORT, () => console.log(`Server running on port ${PORT} (NO DB MODE)`));
 } else {
+  console.log('🔄 Attempting to connect to MongoDB...');
   mongoose.connect(process.env.MONGO_URI)
     .then(() => {
-      console.log('MongoDB Connected');
-      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+      console.log('✅ MongoDB Connected Successfully');
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`🚀 Server running on port ${PORT}`);
+        console.log(`🌍 API URL: http://0.0.0.0:${PORT}`);
+      });
     })
     .catch(err => {
-      console.error('Database connection error:', err);
+      console.error('❌ Database connection error details:');
+      console.error(err.message);
+      if (err.name === 'Error' && err.message.includes('ENOTFOUND')) {
+        console.error('💡 Hint: The MONGO_URI might be incorrect or the database is unreachable.');
+      }
       process.exit(1);
     });
 }
