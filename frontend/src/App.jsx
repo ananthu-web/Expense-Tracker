@@ -40,6 +40,9 @@ function App() {
       <Toaster
         position="top-center"
         reverseOrder={false}
+        containerStyle={{
+          top: 'max(env(safe-area-inset-top), 16px)',
+        }}
         toastOptions={{
           style: {
             background: isDark ? '#1f2937' : '#fff',
