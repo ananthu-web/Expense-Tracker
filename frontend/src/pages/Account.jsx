@@ -48,7 +48,7 @@ export default function Account() {
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <div className="max-w-md mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-[env(safe-area-inset-bottom)] relative">
+    <div className="max-w-md mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-[calc(env(safe-area-inset-bottom)+20px)] relative px-5 pt-6 md:px-0 md:pt-0">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <button 
