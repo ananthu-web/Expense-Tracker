@@ -1,4 +1,5 @@
 const express = require('express');
+const https = require('https');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -66,4 +67,21 @@ if (!process.env.MONGO_URI || process.env.MONGO_URI.trim() === '') {
       }
       process.exit(1);
     });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SELF-PING HEARTBEAT (Keep Render server awake)
+// ─────────────────────────────────────────────────────────────────────────────
+const BACKEND_URL = process.env.BACKEND_URL;
+if (BACKEND_URL && !BACKEND_URL.includes('localhost')) {
+  console.log(`💓 Heartbeat initialized for: ${BACKEND_URL}`);
+  setInterval(() => {
+    https.get(`${BACKEND_URL}/ping`, (res) => {
+      console.log(`💓 Heartbeat: ${res.statusCode === 200 ? 'SUCCESS' : 'FAILED'}`);
+    }).on('error', (err) => {
+      console.error('❌ Heartbeat Error:', err.message);
+    });
+  }, 14 * 60 * 1000); // 14 Minutes
+} else {
+  console.log('💡 Heartbeat skipped: BACKEND_URL not set or running locally.');
 }
