@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { format } from 'date-fns';
 import axios from 'axios';
 import { useAppStore } from '../store/useAppStore';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { ChevronDown, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { ChevronDown, TrendingUp, TrendingDown, Wallet, X, Receipt } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 
 const COLORS = ['#6366f1', '#10b981', '#f43f5e', '#f59e0b', '#8b5cf6', '#0ea5e9'];
@@ -14,6 +17,12 @@ export default function Analytics() {
   const [selectedMonth, setSelectedMonth] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Drill-down states
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedCategoryData, setSelectedCategoryData] = useState({ name: '', total: 0 });
+  const [categoryTransactions, setCategoryTransactions] = useState([]);
+  const [modalLoading, setModalLoading] = useState(false);
 
   // Auto-refresh on new transaction
   useEffect(() => {
@@ -48,6 +57,25 @@ export default function Analytics() {
     };
     if (token) fetchData();
   }, [token, selectedMonth, refreshKey]);
+
+  const handleCategoryClick = async (categoryName, totalSpent) => {
+    setSelectedCategoryData({ name: categoryName, total: totalSpent });
+    setIsModalOpen(true);
+    setModalLoading(true);
+    setCategoryTransactions([]);
+
+    try {
+      const monthParam = selectedMonth ? `?month=${selectedMonth}&category=${categoryName}` : `?category=${categoryName}`;
+      const res = await axios.get(`/api/analytics/category-transactions${monthParam}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCategoryTransactions(res.data);
+    } catch (error) {
+      console.error('Failed to fetch category transactions', error);
+    } finally {
+      setModalLoading(false);
+    }
+  };
 
   if (loading) return (
     <div className="px-4 pt-4 md:px-0 md:pt-0 space-y-5">
@@ -171,7 +199,11 @@ export default function Analytics() {
               </div>
               <div className="grid grid-cols-2 gap-2 mt-4">
                 {data.pieChartData.map((entry, index) => (
-                  <div key={entry.name} className="flex items-center gap-2.5 bg-slate-50 dark:bg-gray-700/50 rounded-2xl p-2.5 min-w-0">
+                  <div 
+                    key={entry.name} 
+                    onClick={() => handleCategoryClick(entry.name, entry.value)}
+                    className="flex items-center gap-2.5 bg-slate-50 dark:bg-gray-700/50 rounded-2xl p-2.5 min-w-0 cursor-pointer hover:bg-slate-100 dark:hover:bg-gray-600 transition-colors"
+                  >
                     <span className="w-3 h-3 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-slate-700 dark:text-gray-200 truncate">{entry.name}</p>
@@ -217,6 +249,125 @@ export default function Analytics() {
         </div>
 
       </div>
+
+      {/* Drill-down Modal */}
+      {createPortal(
+        <AnimatePresence>
+          {isModalOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm z-[80]"
+                onClick={() => setIsModalOpen(false)}
+              />
+              
+              {/* Desktop Modal Content */}
+              <div className="hidden md:block">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: '-50%', x: '-50%', marginTop: -8 }}
+                  animate={{ opacity: 1, scale: 1, y: '-50%', x: '-50%', marginTop: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: '-50%', x: '-50%', marginTop: -8 }}
+                  transition={{ type: 'spring', damping: 26, stiffness: 380 }}
+                  className="fixed top-1/2 left-1/2 w-full max-w-md bg-white dark:bg-gray-900 rounded-[28px] z-[90] shadow-2xl border border-slate-100 dark:border-gray-700 flex flex-col max-h-[85vh]"
+                >
+                  <div className="p-7 pb-4 shrink-0 flex items-center justify-between border-b border-slate-50 dark:border-gray-800">
+                    <div>
+                      <h2 className="text-xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                        {selectedCategoryData.name}
+                      </h2>
+                      <p className="text-sm font-semibold text-rose-500 mt-1">₹{selectedCategoryData.total.toFixed(2)} spent</p>
+                    </div>
+                    <button onClick={() => setIsModalOpen(false)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-gray-800 text-slate-500 dark:text-gray-400 transition-all self-start">
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="p-7 pt-4 overflow-y-auto space-y-3">
+                    {modalLoading ? (
+                       <div className="py-8 flex justify-center"><div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /></div>
+                    ) : categoryTransactions.length === 0 ? (
+                       <div className="py-8 text-center text-sm text-slate-400 dark:text-gray-500">No transactions found.</div>
+                    ) : (
+                       categoryTransactions.map(t => (
+                         <div key={t._id} className="bg-slate-50 dark:bg-gray-800/50 p-4 rounded-2xl border border-slate-100 dark:border-gray-700/50 flex gap-3">
+                            <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-500 shrink-0">
+                               <Receipt className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                               <div className="flex justify-between items-start mb-1">
+                                 <p className="font-bold text-slate-800 dark:text-white truncate pr-2">{t.category}</p>
+                                 <p className="font-black text-rose-500 shrink-0">-₹{t.amount.toFixed(2)}</p>
+                               </div>
+                               <p className="text-xs font-semibold text-slate-400 dark:text-gray-500">{format(new Date(t.date), 'MMM dd, yyyy')}</p>
+                               {t.notes && <p className="text-sm font-medium text-slate-600 dark:text-gray-300 mt-2 bg-white dark:bg-gray-900 p-2.5 rounded-xl border border-slate-100 dark:border-gray-700">{t.notes}</p>}
+                            </div>
+                         </div>
+                       ))
+                    )}
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Mobile Bottom Sheet Content */}
+              <div className="md:hidden">
+                <motion.div
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+                  className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 rounded-t-3xl z-[90] shadow-2xl border-t border-slate-100 dark:border-gray-700 flex flex-col max-h-[85vh]"
+                  style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+                >
+                  <div className="p-5 pb-3 shrink-0 border-b border-slate-50 dark:border-gray-800">
+                    <div className="w-10 h-1 bg-slate-200 dark:bg-gray-700 rounded-full mx-auto mb-4" />
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="text-lg font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                          {selectedCategoryData.name}
+                        </h2>
+                        <p className="text-sm font-semibold text-rose-500 mt-0.5">₹{selectedCategoryData.total.toFixed(2)} spent</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsModalOpen(false)}
+                        className="p-1.5 rounded-full bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="p-4 overflow-y-auto space-y-3">
+                    {modalLoading ? (
+                       <div className="py-8 flex justify-center"><div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /></div>
+                    ) : categoryTransactions.length === 0 ? (
+                       <div className="py-8 text-center text-sm text-slate-400 dark:text-gray-500">No transactions found.</div>
+                    ) : (
+                       categoryTransactions.map(t => (
+                         <div key={t._id} className="bg-slate-50 dark:bg-gray-800/50 p-4 rounded-2xl border border-slate-100 dark:border-gray-700/50 flex gap-3">
+                            <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-500 shrink-0">
+                               <Receipt className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                               <div className="flex justify-between items-start mb-1">
+                                 <p className="font-bold text-slate-800 dark:text-white truncate pr-2">{t.category}</p>
+                                 <p className="font-black text-rose-500 shrink-0">-₹{t.amount.toFixed(2)}</p>
+                               </div>
+                               <p className="text-xs font-semibold text-slate-400 dark:text-gray-500">{format(new Date(t.date), 'MMM dd, yyyy')}</p>
+                               {t.notes && <p className="text-sm font-medium text-slate-600 dark:text-gray-300 mt-2 bg-white dark:bg-gray-900 p-2.5 rounded-xl border border-slate-100 dark:border-gray-700">{t.notes}</p>}
+                            </div>
+                         </div>
+                       ))
+                    )}
+                  </div>
+                </motion.div>
+              </div>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
     </div>
   );
 }

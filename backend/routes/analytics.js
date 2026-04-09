@@ -238,4 +238,37 @@ router.get('/calendar', async (req, res) => {
   } catch (err) { res.status(500).json({message: err.message}) }
 });
 
+// CATEGORY SPECIFIC TRANSACTIONS
+router.get('/category-transactions', async (req, res) => {
+  try {
+    const { month, category } = req.query;
+    
+    if (!category) {
+      return res.status(400).json({ message: 'Category is required' });
+    }
+
+    let targetYear, targetMonth;
+    if (month && month.includes('-')) {
+       [targetYear, targetMonth] = month.split('-').map(Number);
+    } else {
+       const now = new Date();
+       targetYear = now.getFullYear();
+       targetMonth = now.getMonth() + 1;
+    }
+
+    const startOfMonth = new Date(targetYear, targetMonth - 1, 1);
+    const endOfMonth = new Date(targetYear, targetMonth, 0, 23, 59, 59, 999);
+
+    const transactions = await Transaction.find({
+      user: req.user.id,
+      category: category,
+      date: { $gte: startOfMonth, $lte: endOfMonth }
+    }).sort({ date: -1 });
+
+    res.json(transactions);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
