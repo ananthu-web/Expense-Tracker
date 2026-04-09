@@ -67,10 +67,10 @@ export default function Transactions() {
   const totalExpense = monthFiltered.filter(t => t.type === 'Expense').reduce((s, t) => s + t.amount, 0);
 
   return (
-    <div className="flex flex-col md:flex-row gap-0 md:gap-6 md:items-start animate-in fade-in duration-500 md:h-full">
+    <div className="flex flex-col md:flex-row gap-0 md:gap-6 md:items-start animate-in fade-in duration-500">
 
       {/* ── Main List Column ── */}
-      <div className="flex-1 flex flex-col min-w-0 md:h-full md:overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0">
 
         {/* ── Sticky Controls (title, search, filters) ── */}
         <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 md:bg-slate-100 md:dark:bg-gray-950 backdrop-blur-sm px-4 pt-4 pb-3 md:px-0 md:pt-0 md:pb-4 space-y-4 border-b border-slate-100 dark:border-gray-800 md:border-none">
@@ -135,7 +135,7 @@ export default function Transactions() {
         </div>
 
         {/* ── Scrollable Transaction List ── */}
-        <div className="flex-1 overflow-y-auto md:overflow-y-auto scroll-smooth no-scrollbar px-4 md:px-0 pb-10 pt-2">
+        <div className="px-4 md:px-0 pb-10 pt-2">
           {transactions.length === 0 ? (
             <div className="py-20 flex flex-col items-center justify-center text-center">
               <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center mb-5 text-slate-300 dark:text-gray-600">
