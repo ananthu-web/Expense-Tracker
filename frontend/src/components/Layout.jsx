@@ -58,16 +58,16 @@ export default function Layout() {
       {/* ═══════════════════════════════
           DESKTOP (md+): Sidebar layout
           ═══════════════════════════════ */}
-      <div className="hidden md:flex w-full min-h-screen bg-slate-100 dark:bg-gray-950">
-        {/* Sidebar */}
-        <aside className="w-[260px] xl:w-[280px] shrink-0 h-screen sticky top-0 bg-white dark:bg-gray-900 border-r border-slate-200 dark:border-gray-800 flex flex-col shadow-sm z-30">
+      <div className="hidden md:flex w-full h-screen overflow-hidden bg-slate-100 dark:bg-gray-950">
+        {/* Sidebar - stays fixed because parent is h-screen */}
+        <aside className="w-[260px] xl:w-[280px] shrink-0 h-full bg-white dark:bg-gray-900 border-r border-slate-200 dark:border-gray-800 flex flex-col shadow-sm z-30">
           <Navigation desktop />
         </aside>
 
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth min-h-screen">
-          {/* Top header bar */}
-          <div className="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-slate-200 dark:border-gray-800 px-8 py-4 flex items-center justify-between">
+        {/* Right Side: Header + Scrollable Content */}
+        <div className="flex-1 flex flex-col h-full overflow-hidden">
+          {/* Top header bar - fixed, never scrolls */}
+          <div className="flex-shrink-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-slate-200 dark:border-gray-800 px-8 py-4 flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-400 dark:text-gray-500 tracking-widest uppercase">ExpenseTrack</h2>
             <div className="flex items-center gap-3">
               <ThemeToggle />
@@ -82,12 +82,15 @@ export default function Layout() {
             </div>
           </div>
 
-          {/* Page content */}
-          <div className="max-w-6xl mx-auto px-8 py-8">
-            <Outlet />
-          </div>
-        </main>
+          {/* Page content - only this area scrolls */}
+          <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth">
+            <div className="max-w-6xl mx-auto px-8 py-8">
+              <Outlet />
+            </div>
+          </main>
+        </div>
       </div>
     </>
   );
 }
+
