@@ -39,6 +39,24 @@ axios.interceptors.response.use(
 
 function App() {
   const { isDark } = useThemeStore();
+  const setServerAwake = useAppStore((state) => state.setServerAwake);
+
+  // Proactive check on mount to see if server is sleeping (Render cold start)
+  useEffect(() => {
+    const checkServer = async () => {
+      try {
+        // Very short timeout (2s) - if it takes longer, it's likely sleeping
+        await axios.get('/ping', { timeout: 2000 });
+        setServerAwake(true);
+      } catch (err) {
+        // If it's a timeout or network error, assume it's sleeping
+        if (err.code === 'ECONNABORTED' || !err.response) {
+          setServerAwake(false);
+        }
+      }
+    };
+    checkServer();
+  }, [setServerAwake]);
 
   return (
     <Router>
