@@ -179,19 +179,39 @@ export default function CalendarView() {
 
   return (
     <>
-      {/* ── MOBILE: stacked ── */}
+      {/* ── MOBILE: bottom sheet ── */}
       <div className="md:hidden flex flex-col h-full bg-slate-50 dark:bg-gray-900 relative">
         <CalendarGrid />
+        
         <AnimatePresence>
           {selectedDayISO && (
-            <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              className="flex-1 flex flex-col mt-4 px-5 pb-8 overflow-y-auto no-scrollbar"
-            >
-              <DayDetail />
-            </motion.div>
+            <>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm z-[80] md:hidden"
+                onClick={() => setSelectedDayISO(null)}
+              />
+              
+              {/* Bottom Sheet */}
+              <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+                className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white dark:bg-gray-900 rounded-t-3xl z-[90] shadow-2xl border-t border-slate-100 dark:border-gray-700 md:hidden max-h-[85vh] flex flex-col"
+                style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+              >
+                <div className="p-5 pt-4 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+                  {/* Drag handle */}
+                  <div className="w-10 h-1 bg-slate-200 dark:bg-gray-700 rounded-full mx-auto mb-4 shrink-0" />
+                  
+                  <DayDetail inPanel />
+                </div>
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
       </div>
