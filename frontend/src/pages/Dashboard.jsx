@@ -144,7 +144,7 @@ export default function Dashboard() {
             <Sparkles className="w-4 h-4 text-amber-500" />
             <h3 className="text-sm font-bold text-slate-800 dark:text-white">Smart Insights</h3>
           </div>
-          <div className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar snap-x">
+          <div className="flex flex-col sm:flex-row md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar snap-x">
             {insights.map((insight, idx) => {
               const InsightIcon = ICON_MAP[insight.icon] || Activity;
               let bgColor = 'bg-blue-50 dark:bg-blue-950/40';
@@ -153,7 +153,7 @@ export default function Dashboard() {
               if (insight.type === 'success') { bgColor = 'bg-emerald-50 dark:bg-emerald-950/40'; iconColor = 'text-emerald-500'; }
               if (insight.type === 'warning') { bgColor = 'bg-amber-50 dark:bg-amber-950/40'; iconColor = 'text-amber-500'; }
               return (
-                <div key={idx} className={`${bgColor} min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
+                <div key={idx} className={`${bgColor} min-w-0 sm:min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
                   <div className="flex items-start gap-3">
                     <div className={`p-2 bg-white dark:bg-gray-800 rounded-full shadow-sm ${iconColor} shrink-0`}>
                       <InsightIcon className="w-4 h-4" />
@@ -177,22 +177,24 @@ export default function Dashboard() {
         {pieChartData.length > 0 && (
           <div className="bg-white dark:bg-gray-800 p-6 rounded-[24px] shadow-sm border border-slate-100 dark:border-gray-700 min-w-0">
             <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4">Spending Breakdown</h3>
-            <div className="h-[200px] w-full flex relative">
-              <ResponsiveContainer width="50%" height="100%">
-                <PieChart>
-                  <Pie data={pieChartData} cx="50%" cy="50%" innerRadius={50} outerRadius={78} paddingAngle={3} dataKey="value" stroke="none">
-                    {pieChartData.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="w-[50%] flex flex-col justify-center gap-2.5 overflow-y-auto no-scrollbar pl-2">
+            <div className="w-full flex flex-col sm:flex-row sm:h-[200px] relative">
+              <div className="h-[180px] sm:h-full w-full sm:w-1/2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pieChartData} cx="50%" cy="50%" innerRadius={45} outerRadius={72} paddingAngle={3} dataKey="value" stroke="none">
+                      {pieChartData.map((_, index) => (
+                        <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="w-full sm:w-1/2 flex flex-col justify-center gap-2.5 overflow-y-auto no-scrollbar sm:pl-2 pt-2 sm:pt-0">
                 {pieChartData.slice(0, 6).map((cat, idx) => (
                   <div key={idx} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }} />
-                      <span className="text-xs font-semibold text-slate-700 dark:text-gray-300 truncate max-w-[80px]">{cat.name}</span>
+                      <span className="text-xs font-semibold text-slate-700 dark:text-gray-300 truncate max-w-[120px]">{cat.name}</span>
                     </div>
                     <span className="text-xs font-bold text-slate-800 dark:text-white">₹{cat.value.toFixed(0)}</span>
                   </div>
