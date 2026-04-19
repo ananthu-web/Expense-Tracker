@@ -107,7 +107,7 @@ export default function Transactions() {
               placeholder="Search categories..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-white dark:bg-gray-800 border border-slate-100 dark:border-gray-700 rounded-2xl py-3.5 pl-12 pr-4 text-slate-800 dark:text-gray-100 font-medium placeholder:text-slate-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:shadow-none"
+              className="w-full bg-white dark:bg-gray-800 border border-slate-100 dark:border-gray-700 rounded-2xl py-3.5 pl-12 pr-4 text-slate-800 dark:text-gray-100 font-medium placeholder:text-slate-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm dark:shadow-none"
             />
           </div>
 
