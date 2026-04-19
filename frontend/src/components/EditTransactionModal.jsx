@@ -6,7 +6,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAppStore } from '../store/useAppStore';
 
-const expenseCategories = ['Food', 'Petrol', 'Utilities', 'Shopping', 'Entertainment', 'Health', 'Bills', 'Creditors', 'Debtors', 'Other'];
+const expenseCategories = ['Food', 'Petrol', 'Utilities', 'Shopping', 'Personal Care', 'Health & Fitness', 'Entertainment', 'Bills', 'Creditors', 'Debtors', 'Other'];
 const incomeCategories = ['Salary', 'Freelance', 'Investment', 'Gift', 'Business', 'Other'];
 
 export default function EditTransactionModal({ transaction, isOpen, onClose, onTransactionUpdated }) {
@@ -98,6 +98,8 @@ export default function EditTransactionModal({ transaction, isOpen, onClose, onT
       case 'Bills': return 'What kind of bill? (Electricity, Water)';
       case 'Food': return 'e.g., Groceries, Restaurant, Snacks';
       case 'Shopping': return 'e.g., Clothes, Electronics...';
+      case 'Personal Care': return 'e.g., Salon, Skincare, Cosmetics...';
+      case 'Health & Fitness': return 'e.g., Gym, Yoga, Supplement...';
       default: return 'Add a note... (optional)';
     }
   };

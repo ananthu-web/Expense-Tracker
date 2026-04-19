@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, useAnimation, useMotionValue, useTransform } from 'framer-motion';
-import { Trash2, Edit2, Receipt, Coffee, ShoppingBag, Car, Zap, FileText, Smartphone } from 'lucide-react';
+import { Trash2, Edit2, Receipt, Coffee, ShoppingBag, Car, Zap, FileText, Smartphone, Sparkles, Activity } from 'lucide-react';
 import { format } from 'date-fns';
 
 const categoryIcons = {
@@ -10,6 +10,9 @@ const categoryIcons = {
   Utilities: Zap,
   Bills: FileText,
   Subscriptions: Smartphone,
+  'Personal Care': Sparkles,
+  'Health & Fitness': Activity,
+  Health: Activity,
   default: Receipt
 };
 
