@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { useAppStore } from '../store/useAppStore';
 import { 
@@ -21,6 +21,59 @@ export default function Dashboard() {
   const [insights, setInsights] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // ─── Auto-scroll for insights (mobile only) ───
+  const insightsRef = useRef(null);
+  const autoScrollDir = useRef(1); // 1 = left-to-right, -1 = right-to-left
+  const isUserScrolling = useRef(false);
+  const resumeTimer = useRef(null);
+  const animFrameId = useRef(null);
+
+  const startAutoScroll = useCallback(() => {
+    const el = insightsRef.current;
+    if (!el) return;
+    // Only auto-scroll on mobile (< 768px)
+    if (window.innerWidth >= 768) return;
+
+    const step = () => {
+      if (isUserScrolling.current || !el) {
+        animFrameId.current = requestAnimationFrame(step);
+        return;
+      }
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return; // nothing to scroll
+
+      el.scrollLeft += 0.4 * autoScrollDir.current;
+
+      // Reverse direction at edges
+      if (el.scrollLeft >= maxScroll - 1) {
+        autoScrollDir.current = -1;
+      } else if (el.scrollLeft <= 1) {
+        autoScrollDir.current = 1;
+      }
+
+      animFrameId.current = requestAnimationFrame(step);
+    };
+    animFrameId.current = requestAnimationFrame(step);
+  }, []);
+
+  useEffect(() => {
+    if (insights.length > 1) startAutoScroll();
+    return () => {
+      if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    };
+  }, [insights, startAutoScroll]);
+
+  const handleInsightTouchStart = () => {
+    isUserScrolling.current = true;
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  };
+  const handleInsightTouchEnd = () => {
+    resumeTimer.current = setTimeout(() => {
+      isUserScrolling.current = false;
+    }, 3000); // resume after 3 seconds
+  };
 
   // Listen for new transactions added via FloatingAddButton
   useEffect(() => {
@@ -144,7 +197,14 @@ export default function Dashboard() {
             <Sparkles className="w-4 h-4 text-amber-500" />
             <h3 className="text-sm font-bold text-slate-800 dark:text-white">Smart Insights</h3>
           </div>
-          <div className="flex flex-col sm:flex-row md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar snap-x">
+          <div
+            ref={insightsRef}
+            onTouchStart={handleInsightTouchStart}
+            onTouchEnd={handleInsightTouchEnd}
+            onMouseDown={handleInsightTouchStart}
+            onMouseUp={handleInsightTouchEnd}
+            className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar snap-x"
+          >
             {insights.map((insight, idx) => {
               const InsightIcon = ICON_MAP[insight.icon] || Activity;
               let bgColor = 'bg-blue-50 dark:bg-blue-950/40';
@@ -153,7 +213,7 @@ export default function Dashboard() {
               if (insight.type === 'success') { bgColor = 'bg-emerald-50 dark:bg-emerald-950/40'; iconColor = 'text-emerald-500'; }
               if (insight.type === 'warning') { bgColor = 'bg-amber-50 dark:bg-amber-950/40'; iconColor = 'text-amber-500'; }
               return (
-                <div key={idx} className={`${bgColor} min-w-0 sm:min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
+                <div key={idx} className={`${bgColor} min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
                   <div className="flex items-start gap-3">
                     <div className={`p-2 bg-white dark:bg-gray-800 rounded-full shadow-sm ${iconColor} shrink-0`}>
                       <InsightIcon className="w-4 h-4" />
