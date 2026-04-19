@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useAppStore } from '../store/useAppStore';
 import { 
@@ -24,54 +24,53 @@ export default function Dashboard() {
 
   // ─── Auto-scroll for insights (mobile only) ───
   const insightsRef = useRef(null);
-  const autoScrollDir = useRef(1); // 1 = left-to-right, -1 = right-to-left
-  const isUserScrolling = useRef(false);
+  const scrollDir = useRef(1); // 1 = scroll right, -1 = scroll left
+  const isUserTouching = useRef(false);
   const resumeTimer = useRef(null);
-  const animFrameId = useRef(null);
+  const intervalId = useRef(null);
 
-  const startAutoScroll = useCallback(() => {
-    const el = insightsRef.current;
-    if (!el) return;
+  useEffect(() => {
+    if (insights.length === 0) return;
     // Only auto-scroll on mobile (< 768px)
     if (window.innerWidth >= 768) return;
 
-    const step = () => {
-      if (isUserScrolling.current || !el) {
-        animFrameId.current = requestAnimationFrame(step);
-        return;
-      }
+    // Delay start to ensure the conditional DOM is rendered and ref is attached
+    const startDelay = setTimeout(() => {
+      const el = insightsRef.current;
+      if (!el) return;
+
       const maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll <= 0) return; // nothing to scroll
+      if (maxScroll <= 0) return; // no overflow, nothing to scroll
 
-      el.scrollLeft += 0.5 * autoScrollDir.current;
+      intervalId.current = setInterval(() => {
+        if (isUserTouching.current) return; // pause while user is touching
 
-      // Reverse direction at edges
-      if (el.scrollLeft >= maxScroll - 1) {
-        autoScrollDir.current = -1;
-      } else if (el.scrollLeft <= 1) {
-        autoScrollDir.current = 1;
-      }
+        const el = insightsRef.current;
+        if (!el) return;
 
-      animFrameId.current = requestAnimationFrame(step);
-    };
-    animFrameId.current = requestAnimationFrame(step);
-  }, []);
+        const max = el.scrollWidth - el.clientWidth;
+        el.scrollLeft += 1 * scrollDir.current;
 
-  useEffect(() => {
-    if (insights.length > 1) startAutoScroll();
+        // Reverse at edges
+        if (el.scrollLeft >= max - 1) scrollDir.current = -1;
+        if (el.scrollLeft <= 1) scrollDir.current = 1;
+      }, 30); // ~33fps, 1px per tick = smooth subtle drift
+    }, 1000);
+
     return () => {
-      if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
+      clearTimeout(startDelay);
+      if (intervalId.current) clearInterval(intervalId.current);
       if (resumeTimer.current) clearTimeout(resumeTimer.current);
     };
-  }, [insights, startAutoScroll]);
+  }, [insights]);
 
   const handleInsightTouchStart = () => {
-    isUserScrolling.current = true;
+    isUserTouching.current = true;
     if (resumeTimer.current) clearTimeout(resumeTimer.current);
   };
   const handleInsightTouchEnd = () => {
     resumeTimer.current = setTimeout(() => {
-      isUserScrolling.current = false;
+      isUserTouching.current = false;
     }, 3000); // resume after 3 seconds
   };
 
