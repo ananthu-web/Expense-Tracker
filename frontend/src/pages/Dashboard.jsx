@@ -43,7 +43,7 @@ export default function Dashboard() {
       const maxScroll = el.scrollWidth - el.clientWidth;
       if (maxScroll <= 0) return; // nothing to scroll
 
-      el.scrollLeft += 0.4 * autoScrollDir.current;
+      el.scrollLeft += 0.5 * autoScrollDir.current;
 
       // Reverse direction at edges
       if (el.scrollLeft >= maxScroll - 1) {
@@ -203,7 +203,7 @@ export default function Dashboard() {
             onTouchEnd={handleInsightTouchEnd}
             onMouseDown={handleInsightTouchStart}
             onMouseUp={handleInsightTouchEnd}
-            className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar snap-x"
+            className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible gap-3 pb-2 md:pb-0 no-scrollbar"
           >
             {insights.map((insight, idx) => {
               const InsightIcon = ICON_MAP[insight.icon] || Activity;
@@ -213,7 +213,7 @@ export default function Dashboard() {
               if (insight.type === 'success') { bgColor = 'bg-emerald-50 dark:bg-emerald-950/40'; iconColor = 'text-emerald-500'; }
               if (insight.type === 'warning') { bgColor = 'bg-amber-50 dark:bg-amber-950/40'; iconColor = 'text-amber-500'; }
               return (
-                <div key={idx} className={`${bgColor} min-w-[240px] md:min-w-0 rounded-[20px] p-4 snap-start border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
+                <div key={idx} className={`${bgColor} min-w-[240px] md:min-w-0 rounded-[20px] p-4 border border-[#00000008] dark:border-white/5 flex-shrink-0 md:flex-shrink`}>
                   <div className="flex items-start gap-3">
                     <div className={`p-2 bg-white dark:bg-gray-800 rounded-full shadow-sm ${iconColor} shrink-0`}>
                       <InsightIcon className="w-4 h-4" />
