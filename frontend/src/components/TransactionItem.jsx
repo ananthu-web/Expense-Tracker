@@ -54,7 +54,7 @@ export default function TransactionItem({ transaction, onDelete, onEdit }) {
   const isIncome = transaction.type === 'Income';
 
   return (
-    <div className="relative mb-3 rounded-[20px] overflow-hidden bg-[#f4f5f9] dark:bg-gray-700">
+    <div className="relative mb-3 rounded-[20px] overflow-hidden bg-[#f4f5f9] dark:bg-gray-700 shadow-sm dark:shadow-none">
       {/* Background Actions */}
       <motion.div 
         className="absolute inset-0 flex items-center justify-between px-6"
@@ -75,7 +75,7 @@ export default function TransactionItem({ transaction, onDelete, onEdit }) {
         dragElastic={0.2}
         onDragEnd={dragEnd}
         style={{ x }}
-        className="group relative bg-white dark:bg-gray-800 p-4 rounded-[20px] shadow-sm dark:shadow-none border border-slate-50 dark:border-gray-700 flex items-center justify-between z-10 touch-pan-y"
+        className="group relative bg-white dark:bg-gray-800 p-4 rounded-[20px] border border-slate-50 dark:border-gray-700 flex items-center justify-between z-10 touch-pan-y"
       >
         <div className="flex items-center gap-4">
           <div className={`p-3 rounded-2xl flex items-center justify-center ${isIncome ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'}`}>
