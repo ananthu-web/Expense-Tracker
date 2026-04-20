@@ -95,6 +95,13 @@ input, select, textarea {
   appearance: none;
 }
 
+/* Prevent auto-zoom on mobile devices */
+@media screen and (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Global transition for smooth theme switching */
 *, *::before, *::after {
   transition-property: background-color, border-color, color, fill, stroke;

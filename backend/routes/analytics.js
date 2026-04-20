@@ -7,38 +7,58 @@ router.use(protect);
 
 router.get('/summary', async (req, res) => {
   try {
-    const selectedMonth = req.query.month;
-    let targetYear, targetMonth;
-    if (selectedMonth && selectedMonth.includes('-')) {
-       [targetYear, targetMonth] = selectedMonth.split('-').map(Number);
-    } else {
-       const now = new Date();
-       targetYear = now.getFullYear();
-       targetMonth = now.getMonth() + 1;
-    }
+    const { month, year, filter } = req.query;
     
-    const startOfMonth = new Date(targetYear, targetMonth - 1, 1);
-    const endOfMonth = new Date(targetYear, targetMonth, 0, 23, 59, 59, 999);
-    
-    let prevYear = targetMonth === 1 ? targetYear - 1 : targetYear;
-    let prevMonth = targetMonth === 1 ? 12 : targetMonth - 1;
-    const startOfPrevMonth = new Date(prevYear, prevMonth - 1, 1);
-    const endOfPrevMonth = new Date(prevYear, prevMonth, 0, 23, 59, 59, 999);
-
     const allTransactions = await Transaction.find({ user: req.user.id }).sort({ date: 1 });
+
+    let start, end, prevStart, prevEnd, currentLabel;
+
+    if (filter === 'all') {
+      start = new Date(0);
+      end = new Date();
+      prevStart = new Date(0);
+      prevEnd = new Date();
+      currentLabel = 'All Time';
+    } else if (filter === 'yearly') {
+      const targetYear = year ? parseInt(year) : new Date().getFullYear();
+      start = new Date(targetYear, 0, 1);
+      end = new Date(targetYear, 11, 31, 23, 59, 59, 999);
+      prevStart = new Date(targetYear - 1, 0, 1);
+      prevEnd = new Date(targetYear - 1, 11, 31, 23, 59, 59, 999);
+      currentLabel = `Year ${targetYear}`;
+    } else {
+      let targetYear, targetMonth;
+      if (month && month.includes('-')) {
+         [targetYear, targetMonth] = month.split('-').map(Number);
+      } else {
+         const now = new Date();
+         targetYear = now.getFullYear();
+         targetMonth = now.getMonth() + 1;
+      }
+      start = new Date(targetYear, targetMonth - 1, 1);
+      end = new Date(targetYear, targetMonth, 0, 23, 59, 59, 999);
+      let prevYear = targetMonth === 1 ? targetYear - 1 : targetYear;
+      let prevMonth = targetMonth === 1 ? 12 : targetMonth - 1;
+      prevStart = new Date(prevYear, prevMonth - 1, 1);
+      prevEnd = new Date(prevYear, prevMonth, 0, 23, 59, 59, 999);
+      currentLabel = start.toLocaleString('default', { month: 'long', year: 'numeric' });
+    }
     
     const availableMonths = [...new Set(allTransactions.map(t => {
       const d = new Date(t.date);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }))].sort((a,b) => b.localeCompare(a));
     
-    const currentMonthStr = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
-    if (!availableMonths.includes(currentMonthStr)) {
-      availableMonths.unshift(currentMonthStr);
+    if (!filter || filter === 'monthly') {
+      let ty, tm;
+      if (month && month.includes('-')) { [ty, tm] = month.split('-').map(Number); } 
+      else { const n = new Date(); ty = n.getFullYear(); tm = n.getMonth() + 1; }
+      const currentMonthStr = `${ty}-${String(tm).padStart(2, '0')}`;
+      if (!availableMonths.includes(currentMonthStr)) availableMonths.unshift(currentMonthStr);
     }
 
-    const currentTransactions = allTransactions.filter(t => t.date >= startOfMonth && t.date <= endOfMonth);
-    const prevTransactions = allTransactions.filter(t => t.date >= startOfPrevMonth && t.date <= endOfPrevMonth);
+    const currentTransactions = allTransactions.filter(t => t.date >= start && t.date <= end);
+    const prevTransactions = allTransactions.filter(t => t.date >= prevStart && t.date <= prevEnd);
 
     const income = currentTransactions.filter(t => t.type === 'Income').reduce((sum, t) => sum + t.amount, 0);
     const expense = currentTransactions.filter(t => t.type === 'Expense').reduce((sum, t) => sum + t.amount, 0);
@@ -63,7 +83,8 @@ router.get('/summary', async (req, res) => {
     else if (prevBalance < 0 && balance <= 0) balanceChange = ((balance - prevBalance) / Math.abs(prevBalance)) * 100;
     
     const categoryExpenses = currentTransactions.filter(t => t.type === 'Expense').reduce((acc, curr) => {
-      acc[curr.category] = (acc[curr.category] || 0) + curr.amount;
+      const normalizedCategory = curr.category.trim(); 
+      acc[normalizedCategory] = (acc[normalizedCategory] || 0) + curr.amount;
       return acc;
     }, {});
     
@@ -95,7 +116,7 @@ router.get('/summary', async (req, res) => {
       pieChartData,
       trendData,
       highestExpenseMonth,
-      currentMonthLabel: startOfMonth.toLocaleString('default', { month: 'long', year: 'numeric' })
+      currentMonthLabel: currentLabel
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -241,28 +262,37 @@ router.get('/calendar', async (req, res) => {
 // CATEGORY SPECIFIC TRANSACTIONS
 router.get('/category-transactions', async (req, res) => {
   try {
-    const { month, category } = req.query;
+    const { month, category, filter, year } = req.query;
     
     if (!category) {
       return res.status(400).json({ message: 'Category is required' });
     }
 
-    let targetYear, targetMonth;
-    if (month && month.includes('-')) {
-       [targetYear, targetMonth] = month.split('-').map(Number);
+    let start, end;
+    if (filter === 'all') {
+      start = new Date(0);
+      end = new Date();
+    } else if (filter === 'yearly') {
+      const targetYear = year ? parseInt(year) : new Date().getFullYear();
+      start = new Date(targetYear, 0, 1);
+      end = new Date(targetYear, 11, 31, 23, 59, 59, 999);
     } else {
-       const now = new Date();
-       targetYear = now.getFullYear();
-       targetMonth = now.getMonth() + 1;
+      let targetYear, targetMonth;
+      if (month && month.includes('-')) {
+         [targetYear, targetMonth] = month.split('-').map(Number);
+      } else {
+         const now = new Date();
+         targetYear = now.getFullYear();
+         targetMonth = now.getMonth() + 1;
+      }
+      start = new Date(targetYear, targetMonth - 1, 1);
+      end = new Date(targetYear, targetMonth, 0, 23, 59, 59, 999);
     }
-
-    const startOfMonth = new Date(targetYear, targetMonth - 1, 1);
-    const endOfMonth = new Date(targetYear, targetMonth, 0, 23, 59, 59, 999);
 
     const transactions = await Transaction.find({
       user: req.user.id,
-      category: category,
-      date: { $gte: startOfMonth, $lte: endOfMonth }
+      category: { $regex: new RegExp(`^${category.trim()}$`, 'i') },
+      date: { $gte: start, $lte: end }
     }).sort({ date: -1 });
 
     res.json(transactions);

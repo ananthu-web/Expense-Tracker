@@ -14,7 +14,9 @@ export default function Analytics() {
   const token = useAppStore(state => state.token);
   const { isDark } = useThemeStore();
   const [data, setData] = useState({ pieChartData: [], trendData: [], availableMonths: [], currentMonthLabel: '', summary: null });
+  const [filter, setFilter] = useState('monthly'); // 'monthly' | 'yearly' | 'all'
   const [selectedMonth, setSelectedMonth] = useState('');
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -35,8 +37,13 @@ export default function Analytics() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const monthParam = selectedMonth ? `?month=${selectedMonth}` : '';
-        const res = await axios.get(`/api/analytics/summary${monthParam}`, {
+        let queryParams = new URLSearchParams();
+        if (filter === 'monthly' && selectedMonth) queryParams.append('month', selectedMonth);
+        else if (filter === 'yearly') { queryParams.append('filter', 'yearly'); queryParams.append('year', selectedYear); }
+        else if (filter === 'all') queryParams.append('filter', 'all');
+        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
+
+        const res = await axios.get(`/api/analytics/summary${queryString}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setData({
@@ -56,7 +63,7 @@ export default function Analytics() {
       }
     };
     if (token) fetchData();
-  }, [token, selectedMonth, refreshKey]);
+  }, [token, filter, selectedMonth, selectedYear, refreshKey]);
 
   const handleCategoryClick = async (categoryName, totalSpent) => {
     setSelectedCategoryData({ name: categoryName, total: totalSpent });
@@ -65,8 +72,13 @@ export default function Analytics() {
     setCategoryTransactions([]);
 
     try {
-      const monthParam = selectedMonth ? `?month=${selectedMonth}&category=${categoryName}` : `?category=${categoryName}`;
-      const res = await axios.get(`/api/analytics/category-transactions${monthParam}`, {
+      let queryParams = new URLSearchParams();
+      queryParams.append('category', categoryName);
+      if (filter === 'monthly' && selectedMonth) queryParams.append('month', selectedMonth);
+      else if (filter === 'yearly') { queryParams.append('filter', 'yearly'); queryParams.append('year', selectedYear); }
+      else if (filter === 'all') queryParams.append('filter', 'all');
+
+      const res = await axios.get(`/api/analytics/category-transactions?${queryParams.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setCategoryTransactions(res.data);
@@ -102,23 +114,48 @@ export default function Analytics() {
     <div className="flex flex-col px-4 pt-4 pb-10 md:px-0 md:pt-0 space-y-5 animate-in fade-in duration-500">
 
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">Analytics</h1>
           <p className="text-sm text-slate-400 dark:text-gray-500 font-medium mt-0.5">{data.currentMonthLabel}</p>
         </div>
-        <div className="relative">
-          <select
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            className="appearance-none bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 font-semibold py-2 pl-4 pr-8 rounded-2xl shadow-sm focus:outline-none text-sm"
-          >
-            {data.availableMonths.map(m => {
-              const [y, mm] = m.split('-');
-              return <option key={m} value={m}>{new Date(y, mm - 1).toLocaleString('default', { month: 'short', year: 'numeric' })}</option>;
-            })}
-          </select>
-          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-gray-500 pointer-events-none" />
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex bg-slate-100 dark:bg-gray-800 p-1 rounded-xl">
+             <button onClick={() => setFilter('monthly')} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'monthly' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-gray-300'}`}>Monthly</button>
+             <button onClick={() => setFilter('yearly')} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'yearly' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-gray-300'}`}>Yearly</button>
+             <button onClick={() => setFilter('all')} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'all' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-gray-300'}`}>All Time</button>
+          </div>
+          
+          {filter === 'monthly' && (
+            <div className="relative">
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="appearance-none bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 font-semibold py-1.5 pl-3 pr-8 rounded-xl shadow-sm focus:outline-none text-xs"
+              >
+                {data.availableMonths.map(m => {
+                  const [y, mm] = m.split('-');
+                  return <option key={m} value={m}>{new Date(y, mm - 1).toLocaleString('default', { month: 'short', year: 'numeric' })}</option>;
+                })}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-gray-500 pointer-events-none" />
+            </div>
+          )}
+
+          {filter === 'yearly' && data.availableMonths && (
+            <div className="relative">
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+                className="appearance-none bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 font-semibold py-1.5 pl-3 pr-8 rounded-xl shadow-sm focus:outline-none text-xs"
+              >
+                {[...new Set(data.availableMonths.map(m => m.split('-')[0]))].map(y => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-gray-500 pointer-events-none" />
+            </div>
+          )}
         </div>
       </div>
 

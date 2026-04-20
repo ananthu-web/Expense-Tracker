@@ -159,7 +159,7 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
           value={date}
           max={new Date().toISOString().split('T')[0]}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent border-slate-200 dark:border-gray-700 py-3 px-4 rounded-2xl outline-none transition-all text-slate-800 dark:text-white font-bold text-sm focus:border-indigo-400 dark:focus:border-indigo-500"
+          className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent border-slate-200 dark:border-gray-700 py-3 px-4 rounded-2xl outline-none transition-all text-slate-800 dark:text-white font-bold text-base focus:border-indigo-400 dark:focus:border-indigo-500"
         />
       </div>
 
@@ -200,7 +200,7 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
                 placeholder="Type your custom category..."
                 value={customCategory}
                 onChange={(e) => setCustomCategory(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-slate-200 dark:border-gray-700 py-3 px-4 rounded-xl outline-none transition-all text-slate-800 dark:text-white font-bold text-sm focus:border-indigo-400 dark:focus:border-indigo-500 placeholder:text-sm placeholder:font-medium"
+                className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-slate-200 dark:border-gray-700 py-3 px-4 rounded-xl outline-none transition-all text-slate-800 dark:text-white font-bold text-base focus:border-indigo-400 dark:focus:border-indigo-500 placeholder:text-base placeholder:font-medium"
               />
             </motion.div>
           )}
@@ -213,7 +213,7 @@ export default function FloatingAddButton({ desktopMode = false, onTransactionAd
             placeholder={getPlaceholderForCategory(category === 'Other' ? customCategory : category)}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent border-slate-200 dark:border-gray-700 py-3 px-4 rounded-xl outline-none transition-all text-slate-800 dark:text-white font-medium text-sm focus:border-indigo-400 dark:focus:border-indigo-500 placeholder:text-slate-400 dark:placeholder:text-gray-500"
+            className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent border-slate-200 dark:border-gray-700 py-3 px-4 rounded-xl outline-none transition-all text-slate-800 dark:text-white font-medium text-base focus:border-indigo-400 dark:focus:border-indigo-500 placeholder:text-slate-400 dark:placeholder:text-gray-500"
           />
         </div>
       </div>
