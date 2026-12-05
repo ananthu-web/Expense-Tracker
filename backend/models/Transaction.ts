@@ -9,6 +9,7 @@ export interface ITransaction {
   category: string;
   date: Date;
   notes?: string;
+  clientId?: string;
   createdAt: Date;
 }
 
@@ -19,7 +20,10 @@ const TransactionSchema = new Schema<ITransaction>({
   category: { type: String, required: true },
   date: { type: Date, required: true, default: Date.now },
   notes: { type: String },
+  clientId: { type: String },
   createdAt: { type: Date, default: Date.now },
 });
+
+TransactionSchema.index({ user: 1, clientId: 1 }, { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } });
 
 export default mongoose.model<ITransaction>('Transaction', TransactionSchema);

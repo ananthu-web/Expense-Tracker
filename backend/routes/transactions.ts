@@ -17,10 +17,15 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { amount, type, category, date, notes } = req.body;
+  const { amount, type, category, date, notes, clientId } = req.body;
   try {
+    // Offline sync retry: return the already-saved copy instead of duplicating
+    if (clientId) {
+      const existing = await Transaction.findOne({ user: req.user?._id, clientId });
+      if (existing) return res.status(200).json(existing);
+    }
     const transaction = await Transaction.create({
-      user: req.user?._id.toString(), amount, type, category, date, notes
+      user: req.user?._id.toString(), amount, type, category, date, notes, clientId
     });
     res.status(201).json(transaction);
   } catch (error) {
