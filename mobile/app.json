@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ExpenseTrack",
+    "name": "Exp Tracker",
     "slug": "expense-track",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.ananthu.expensetrack"
+      "bundleIdentifier": "com.ananthu.expensetrack",
+      "appleTeamId": "J9PDGCBC94"
     },
     "android": {
       "package": "com.expensetrack.app"
