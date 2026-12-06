@@ -13,9 +13,9 @@ import Animated, {
 
 const SHOW_MS = 2000;
 const FADE_MS = 400;
-const LOGO_W = 110;
-const LOGO_H = 105; // cropped logo is 509x485
-const LIFT = 55; // group slides up this much so logo + text sit centred
+const LOGO_W = 130;
+const LOGO_H = 124; // cropped logo is 509x485
+const LIFT = 55; // group sits this far above centre so logo + text look centred
 
 function Dot({ delay }: { delay: number }) {
   const t = useSharedValue(0);
@@ -49,38 +49,22 @@ function Dot({ delay }: { delay: number }) {
 
 /** Launch splash: same indigo as the native one, logo pops in, dots load, then fades. */
 export default function AnimatedSplash({ onDone }: { onDone: () => void }) {
-  const pulse = useSharedValue(0);
   const title = useSharedValue(0);
   const out = useSharedValue(1);
 
   useEffect(() => {
-    pulse.set(
-      withDelay(
-        400,
-        withRepeat(
-          withSequence(
-            withTiming(1, { duration: 700, easing: Easing.inOut(Easing.sin) }),
-            withTiming(0, { duration: 700, easing: Easing.inOut(Easing.sin) }),
-          ),
-          -1,
-        ),
-      ),
-    );
-    title.set(withDelay(60, withTiming(1, { duration: 450 })));
+    title.set(withDelay(300, withTiming(1, { duration: 450 })));
     out.set(withDelay(SHOW_MS, withTiming(0, { duration: FADE_MS })));
     const id = setTimeout(onDone, SHOW_MS + FADE_MS);
     return () => clearTimeout(id);
-  }, [pulse, title, out, onDone]);
+  }, [title, out, onDone]);
 
-  const logoStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 + pulse.get() * 0.05 }],
-  }));
   const titleStyle = useAnimatedStyle(() => ({
     opacity: title.get(),
     transform: [{ translateY: (1 - title.get()) * 10 }],
   }));
   const groupStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -LIFT * title.get() }],
+    transform: [{ translateY: -LIFT }],
   }));
   const rootStyle = useAnimatedStyle(() => ({ opacity: out.get() }));
 
@@ -116,13 +100,13 @@ export default function AnimatedSplash({ onDone }: { onDone: () => void }) {
           groupStyle,
         ]}
       >
-        <Animated.View style={logoStyle}>
+        <View>
           <Image
             source={require("../../assets/images/splash-icon.png")}
             style={{ width: LOGO_W, height: LOGO_H }}
             resizeMode="contain"
           />
-        </Animated.View>
+        </View>
         <View
           style={{
             position: "absolute",
