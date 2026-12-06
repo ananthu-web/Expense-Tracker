@@ -1,3 +1,4 @@
+import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { Image, Text, View } from "react-native";
 import Animated, {
@@ -7,13 +8,14 @@ import Animated, {
   withDelay,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 
 const SHOW_MS = 2000;
 const FADE_MS = 400;
-const LOGO = 130;
+const LOGO_W = 110;
+const LOGO_H = 105; // cropped logo is 509x485
+const LIFT = 55; // group slides up this much so logo + text sit centred
 
 function Dot({ delay }: { delay: number }) {
   const t = useSharedValue(0);
@@ -47,16 +49,14 @@ function Dot({ delay }: { delay: number }) {
 
 /** Launch splash: same indigo as the native one, logo pops in, dots load, then fades. */
 export default function AnimatedSplash({ onDone }: { onDone: () => void }) {
-  const pop = useSharedValue(0.82);
   const pulse = useSharedValue(0);
   const title = useSharedValue(0);
   const out = useSharedValue(1);
 
   useEffect(() => {
-    pop.set(withSpring(1, { damping: 11, stiffness: 120 }));
     pulse.set(
       withDelay(
-        500,
+        400,
         withRepeat(
           withSequence(
             withTiming(1, { duration: 700, easing: Easing.inOut(Easing.sin) }),
@@ -66,24 +66,28 @@ export default function AnimatedSplash({ onDone }: { onDone: () => void }) {
         ),
       ),
     );
-    title.set(withDelay(350, withTiming(1, { duration: 500 })));
+    title.set(withDelay(60, withTiming(1, { duration: 450 })));
     out.set(withDelay(SHOW_MS, withTiming(0, { duration: FADE_MS })));
     const id = setTimeout(onDone, SHOW_MS + FADE_MS);
     return () => clearTimeout(id);
-  }, [pop, pulse, title, out, onDone]);
+  }, [pulse, title, out, onDone]);
 
   const logoStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pop.get() * (1 + pulse.get() * 0.04) }],
+    transform: [{ scale: 1 + pulse.get() * 0.05 }],
   }));
   const titleStyle = useAnimatedStyle(() => ({
     opacity: title.get(),
     transform: [{ translateY: (1 - title.get()) * 10 }],
+  }));
+  const groupStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -LIFT * title.get() }],
   }));
   const rootStyle = useAnimatedStyle(() => ({ opacity: out.get() }));
 
   return (
     <Animated.View
       pointerEvents="auto"
+      onLayout={() => void SplashScreen.hideAsync()}
       style={[
         {
           position: "absolute",
@@ -98,26 +102,56 @@ export default function AnimatedSplash({ onDone }: { onDone: () => void }) {
         rootStyle,
       ]}
     >
-      <Animated.View style={logoStyle}>
-        <Image
-          source={require("../../assets/images/splash-icon.png")}
-          style={{ width: LOGO, height: LOGO }}
-          resizeMode="contain"
-        />
+      <Animated.View
+        style={[
+          {
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            alignItems: "center",
+            justifyContent: "center",
+          },
+          groupStyle,
+        ]}
+      >
+        <Animated.View style={logoStyle}>
+          <Image
+            source={require("../../assets/images/splash-icon.png")}
+            style={{ width: LOGO_W, height: LOGO_H }}
+            resizeMode="contain"
+          />
+        </Animated.View>
+        <View
+          style={{
+            position: "absolute",
+            top: "50%",
+            marginTop: LOGO_H / 2 + 16,
+            alignItems: "center",
+          }}
+        >
+          <Animated.View style={[{ alignItems: "center" }, titleStyle]}>
+            <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800" }}>
+              ExpenseTrack
+            </Text>
+            <Text
+              style={{
+                color: "rgba(255,255,255,0.7)",
+                fontSize: 14,
+                marginTop: 4,
+              }}
+            >
+              Take control of your money
+            </Text>
+          </Animated.View>
+          <View style={{ flexDirection: "row", gap: 9, marginTop: 30 }}>
+            <Dot delay={0} />
+            <Dot delay={150} />
+            <Dot delay={300} />
+          </View>
+        </View>
       </Animated.View>
-      <Animated.View style={[{ marginTop: 18, alignItems: "center" }, titleStyle]}>
-        <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800" }}>
-          ExpenseTrack
-        </Text>
-        <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 14, marginTop: 4 }}>
-          Take control of your money
-        </Text>
-      </Animated.View>
-      <View style={{ flexDirection: "row", gap: 9, marginTop: 36 }}>
-        <Dot delay={0} />
-        <Dot delay={150} />
-        <Dot delay={300} />
-      </View>
     </Animated.View>
   );
 }

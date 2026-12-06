@@ -52,10 +52,6 @@ export default function RootLayout() {
 
   const ready = themeReady && onboardingSeen !== null && authReady;
 
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
-
   if (!ready) return null;
 
   return (
