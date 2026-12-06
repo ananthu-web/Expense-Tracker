@@ -661,7 +661,7 @@ export default function Onboarding() {
         style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
       />
 
-      {/* top bar: logo + skip */}
+      {/* top bar: logo */}
       <View
         className="flex-row items-center justify-between px-6"
         style={{ paddingTop: insets.top + 12 }}
@@ -672,9 +672,6 @@ export default function Onboarding() {
             ExpenseTrack
           </Text>
         </View>
-        <Pressable onPress={finish} hitSlop={12}>
-          <Text className="text-sm font-bold text-white/60">Skip</Text>
-        </Pressable>
       </View>
 
       <View

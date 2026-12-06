@@ -3,9 +3,10 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import NetInfo from "@react-native-community/netinfo";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import AnimatedSplash from "@/components/AnimatedSplash";
 import SyncBanner from "@/components/SyncBanner";
 import { useOfflineStore } from "@/store/offline";
 import { useAuthStore } from "@/store/auth";
@@ -46,6 +47,9 @@ export default function RootLayout() {
     };
   }, [authReady, token]);
 
+  const [showSplash, setShowSplash] = useState(true);
+  const endSplash = useCallback(() => setShowSplash(false), []);
+
   const ready = themeReady && onboardingSeen !== null && authReady;
 
   useEffect(() => {
@@ -65,6 +69,7 @@ export default function RootLayout() {
         }}
       />
       <SyncBanner />
+      {showSplash && <AnimatedSplash onDone={endSplash} />}
     </GestureHandlerRootView>
   );
 }
