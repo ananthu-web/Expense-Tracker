@@ -13,7 +13,7 @@ import { BalanceCard } from "@/components/dashboard/BalanceCard";
 import { FlowChart } from "@/components/dashboard/FlowChart";
 import { InsightsRow } from "@/components/dashboard/InsightsRow";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
-import { AppHeader } from "@/components/AppHeader";
+import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
 import { monthLabel, useDashboard } from "@/lib/dashboard";
 import { useAuthStore } from "@/store/auth";
 import { HOME_BG, look } from "@/components/dashboard/look";
@@ -29,6 +29,8 @@ function greeting() {
 export default function Home() {
   const colors = look;
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const headerScroll = useHeaderScroll("home");
   const user = useAuthStore((s) => s.user);
   const [month, setMonth] = useState("");
   const { data, insights, loading, refreshing, error, reload } =
@@ -45,8 +47,9 @@ export default function Home() {
       style={{ flex: 1 }}
     >
       <ScrollView
+        {...headerScroll}
         contentContainerStyle={{
-          paddingTop: insets.top + 12,
+          paddingTop: headerHeight + 12,
           paddingBottom: insets.bottom + 120,
           paddingHorizontal: 20,
           gap: 18,
@@ -63,7 +66,6 @@ export default function Home() {
         {/* Header */}
         <View className="flex-row items-center justify-between">
           <View style={{ gap: 14, flex: 1 }}>
-            <AppHeader />
             <Text
               style={{ color: colors.muted, fontWeight: "700", fontSize: 17 }}
             >

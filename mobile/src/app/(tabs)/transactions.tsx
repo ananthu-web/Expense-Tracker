@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppHeader } from "@/components/AppHeader";
+import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
 import { HOME_BG, look } from "@/components/dashboard/look";
 import EditTransaction, { type Txn } from "@/components/EditTransaction";
 import TransactionRow from "@/components/TransactionRow";
@@ -48,6 +48,8 @@ function dayTitle(iso: string) {
 
 export default function Transactions() {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const headerScroll = useHeaderScroll("transactions");
   const [items, setItems] = useState<Txn[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -157,14 +159,14 @@ export default function Transactions() {
             }}
           />
         }
+        {...headerScroll}
         contentContainerStyle={{
-          paddingTop: insets.top + 12,
+          paddingTop: headerHeight + 12,
           paddingBottom: insets.bottom + 120,
           paddingHorizontal: 20,
         }}
         ListHeaderComponent={
           <View style={{ gap: 14, marginBottom: 8 }}>
-            <AppHeader />
             <Text
               style={{ color: look.title, fontSize: 22, fontWeight: "800" }}
             >

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/dashboard/Card";
 import { DailyChart } from "@/components/dashboard/DailyChart";
 import { FlowChart } from "@/components/dashboard/FlowChart";
-import { AppHeader } from "@/components/AppHeader";
+import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
 import { HOME_BG, look } from "@/components/dashboard/look";
 import {
   PIE_COLORS,
@@ -44,6 +44,8 @@ const PERIODS: { id: Period; label: string }[] = [
 
 export default function Analytics() {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const headerScroll = useHeaderScroll("analytics");
   const version = useDataStore((s) => s.version);
   const [period, setPeriod] = useState<Period>("monthly");
   const [month, setMonth] = useState("");
@@ -152,14 +154,14 @@ export default function Analytics() {
             }}
           />
         }
+        {...headerScroll}
         contentContainerStyle={{
-          paddingTop: insets.top + 12,
+          paddingTop: headerHeight + 12,
           paddingBottom: insets.bottom + 120,
           paddingHorizontal: 20,
           gap: 16,
         }}
       >
-        <AppHeader />
         <Text style={{ color: look.title, fontSize: 22, fontWeight: "800" }}>
           Analytics
         </Text>

@@ -2,7 +2,7 @@ import { DateField } from "@/components/DateField";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppHeader } from "@/components/AppHeader";
+import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
 import { HOME_BG, look } from "@/components/dashboard/look";
 import { isAxiosError } from "axios";
 import { api, getErrorMessage } from "@/lib/api";
@@ -44,6 +44,11 @@ function ymd(d: Date) {
 
 export default function Add() {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const headerScroll = useHeaderScroll("add");
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const sectionBottom = useRef(0); // bottom of the category + note section
+  const viewHeight = useRef(0); // visible height of the scroll area
   const router = useRouter();
   const [type, setType] = useState<"Expense" | "Income">("Expense");
   const [amount, setAmount] = useState("");
@@ -134,16 +139,21 @@ export default function Add() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
+          ref={scrollRef}
+          onLayout={(e) => {
+            viewHeight.current = e.nativeEvent.layout.height;
+          }}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
+          {...headerScroll}
           contentContainerStyle={{
-            paddingTop: insets.top + 12,
+            paddingTop: headerHeight + 12,
             paddingBottom: insets.bottom + 120,
             paddingHorizontal: 20,
             gap: 18,
           }}
         >
-          <AppHeader />
           <Text style={{ color: look.title, fontSize: 22, fontWeight: "800" }}>
             Add Transaction
           </Text>
@@ -254,7 +264,13 @@ export default function Add() {
           </View>
 
           {/* Category */}
-          <View style={{ gap: 8 }}>
+          <View
+            style={{ gap: 8 }}
+            onLayout={(e) => {
+              const { y, height } = e.nativeEvent.layout;
+              sectionBottom.current = y + height;
+            }}
+          >
             <Label text="CATEGORY" />
             {categories.length === 0 && (
               <Text style={{ color: look.muted, fontSize: 13 }}>
@@ -270,6 +286,7 @@ export default function Add() {
                     onPress={() => {
                       setCategory(c);
                       setError("");
+                      Keyboard.dismiss();
                     }}
                     style={{
                       width: "31.5%",
@@ -297,6 +314,13 @@ export default function Add() {
             <TextInput
               value={notes}
               onChangeText={setNotes}
+              // Scroll just enough to leave a small gap above the keyboard.
+              onFocus={() =>
+                setTimeout(() => {
+                  const y = sectionBottom.current - viewHeight.current + 16;
+                  if (y > 0) scrollRef.current?.scrollTo({ y, animated: true });
+                }, 250)
+              }
               placeholder={HINTS[category] ?? "Add a note... (optional)"}
               placeholderTextColor="rgba(255,255,255,0.35)"
               style={[box, input]}

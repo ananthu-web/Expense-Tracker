@@ -97,10 +97,10 @@ export function TabBar({ state, navigateToTab, insets }: BarProps) {
         height={H}
         style={{
           position: "absolute",
-          shadowColor: "#000",
-          shadowOpacity: 0.45,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 6 },
+          shadowColor: "#8f5cf7",
+          shadowOpacity: 0.3,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 4 },
         }}
       >
         <AnimatedPath animatedProps={barProps} fill={BAR_BG} />
