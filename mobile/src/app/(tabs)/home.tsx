@@ -1,7 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -14,6 +13,8 @@ import { FlowChart } from "@/components/dashboard/FlowChart";
 import { InsightsRow } from "@/components/dashboard/InsightsRow";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
+import { HomeSkeleton } from "@/components/Skeleton";
+import { Reveal } from "@/components/Reveal";
 import { monthLabel, useDashboard } from "@/lib/dashboard";
 import { useScrollReveal } from "@/lib/scrollReveal";
 import { useAuthStore } from "@/store/auth";
@@ -71,64 +72,64 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="flex-row items-center justify-between">
-          <View style={{ gap: 14, flex: 1 }}>
-            <Text
-              style={{ color: colors.muted, fontWeight: "700", fontSize: 17 }}
-            >
-              {greeting()}{" "}
-              <Text style={{ color: colors.accent }}>{firstName}! 👋</Text>
-            </Text>
-            <Text
-              style={{ color: colors.title, fontSize: 20, fontWeight: "800" }}
-            >
-              Your Overview
-            </Text>
+        <Reveal index={0}>
+          <View className="flex-row items-center justify-between">
+            <View style={{ gap: 14, flex: 1 }}>
+              <Text
+                style={{ color: colors.muted, fontWeight: "700", fontSize: 17 }}
+              >
+                {greeting()}{" "}
+                <Text style={{ color: colors.accent }}>{firstName}! 👋</Text>
+              </Text>
+              <Text
+                style={{ color: colors.title, fontSize: 20, fontWeight: "800" }}
+              >
+                Your Overview
+              </Text>
+            </View>
           </View>
-        </View>
+        </Reveal>
 
         {/* Month chips */}
         {data && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
-          >
-            {data.availableMonths.map((m) => {
-              const on = m === activeMonth;
-              return (
-                <Pressable
-                  key={m}
-                  onPress={() => setMonth(m)}
-                  style={{
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                    borderRadius: 999,
-                    backgroundColor: "#0a0d1a",
-                    borderWidth: 1,
-                    borderColor: on ? "#a24cf7" : "rgba(255,255,255,0.08)",
-                  }}
-                >
-                  <Text
+          <Reveal index={1}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {data.availableMonths.map((m) => {
+                const on = m === activeMonth;
+                return (
+                  <Pressable
+                    key={m}
+                    onPress={() => setMonth(m)}
                     style={{
-                      fontWeight: "700",
-                      fontSize: 13,
-                      color: on ? "#fff" : "rgba(255,255,255,0.55)",
+                      paddingHorizontal: 14,
+                      paddingVertical: 8,
+                      borderRadius: 999,
+                      backgroundColor: "#0a0d1a",
+                      borderWidth: 1,
+                      borderColor: on ? "#a24cf7" : "rgba(255,255,255,0.08)",
                     }}
                   >
-                    {monthLabel(m)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+                    <Text
+                      style={{
+                        fontWeight: "700",
+                        fontSize: 13,
+                        color: on ? "#fff" : "rgba(255,255,255,0.55)",
+                      }}
+                    >
+                      {monthLabel(m)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Reveal>
         )}
 
-        {loading && !data && (
-          <View style={{ paddingTop: 80, alignItems: "center" }}>
-            <ActivityIndicator size="large" color={colors.accent} />
-          </View>
-        )}
+        {loading && !data && <HomeSkeleton />}
 
         {error !== "" && (
           <View
@@ -147,31 +148,35 @@ export default function Home() {
 
         {data && (
           <>
-            <BalanceCard {...data.summary} />
+            <Reveal index={2}>
+              <BalanceCard {...data.summary} />
+            </Reveal>
 
             {insights.length > 0 && (
-              <View style={{ gap: 10 }}>
+              <Reveal index={3} style={{ gap: 10 }}>
                 <Text style={{ color: colors.title, fontWeight: "700" }}>
                   ✨ Smart Insights
                 </Text>
                 <InsightsRow insights={insights} />
-              </View>
+              </Reveal>
             )}
 
             {data.pieChartData.length > 0 && (
-              <SpendingChart
-                data={data.pieChartData}
-                playKey={reveal.playKey}
-              />
+              <Reveal index={4}>
+                <SpendingChart
+                  data={data.pieChartData}
+                  playKey={reveal.playKey}
+                />
+              </Reveal>
             )}
             {data.trendData.length > 0 && (
-              <View onLayout={reveal.onTargetLayout}>
+              <Reveal index={5} onLayout={reveal.onTargetLayout}>
                 <FlowChart
                   data={data.trendData}
                   play={reveal.revealed}
                   playKey={reveal.playKey}
                 />
-              </View>
+              </Reveal>
             )}
           </>
         )}

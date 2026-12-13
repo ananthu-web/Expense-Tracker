@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import AnimatedSplash from "@/components/AnimatedSplash";
 import { useAppReady } from "@/store/appReady";
 import SyncBanner from "@/components/SyncBanner";
+import WakeUpScreen from "@/components/WakeUpScreen";
 import { useOfflineStore } from "@/store/offline";
 import { useAuthStore } from "@/store/auth";
 import { useOnboardingStore } from "@/store/onboarding";
@@ -69,6 +70,7 @@ export default function RootLayout() {
         }}
       />
       <SyncBanner />
+      <WakeUpScreen />
       {showSplash && <AnimatedSplash onDone={endSplash} />}
     </GestureHandlerRootView>
   );

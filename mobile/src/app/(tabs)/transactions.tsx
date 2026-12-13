@@ -3,7 +3,6 @@ import { useFocusEffect } from "expo-router";
 import { Search } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   RefreshControl,
@@ -15,6 +14,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
+import { RowsSkeleton } from "@/components/Skeleton";
+import { Reveal } from "@/components/Reveal";
 import { HOME_BG, look } from "@/components/dashboard/look";
 import EditTransaction, { type Txn } from "@/components/EditTransaction";
 import TransactionRow from "@/components/TransactionRow";
@@ -89,7 +90,7 @@ export default function Transactions() {
   );
   const activeMonth = month || months[0] || "ALL";
 
-  const { sections, income, expense, count } = useMemo(() => {
+  const { sections, income, expense, count, revealOrder } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = items.filter(
       (t) =>
@@ -115,7 +116,19 @@ export default function Transactions() {
           data: [t],
         });
     }
-    return { sections: groups, income: inc, expense: exp, count: list.length };
+    // First rows (across sections) get a staggered fade-in.
+    const order = new Map<string, number>();
+    groups
+      .flatMap((g) => g.data)
+      .slice(0, 12)
+      .forEach((t, i) => order.set(t._id, i));
+    return {
+      sections: groups,
+      income: inc,
+      expense: exp,
+      count: list.length,
+      revealOrder: order,
+    };
   }, [items, query, filter, activeMonth]);
 
   const remove = (t: Txn) =>
@@ -166,7 +179,7 @@ export default function Transactions() {
           paddingHorizontal: 20,
         }}
         ListHeaderComponent={
-          <View style={{ gap: 14, marginBottom: 8 }}>
+          <Reveal index={0} style={{ gap: 14, marginBottom: 8 }}>
             <Text
               style={{ color: look.title, fontSize: 22, fontWeight: "800" }}
             >
@@ -269,11 +282,11 @@ export default function Transactions() {
                 {count} total
               </Text>
             </View>
-          </View>
+          </Reveal>
         }
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator color="#fff" style={{ marginTop: 40 }} />
+            <RowsSkeleton count={7} />
           ) : (
             <Text
               style={{
@@ -302,13 +315,18 @@ export default function Transactions() {
             {section.title}
           </Text>
         )}
-        renderItem={({ item: t }) => (
-          <TransactionRow
-            t={t}
-            onPress={() => setEditing(t)}
-            onLongPress={() => remove(t)}
-          />
-        )}
+        renderItem={({ item: t }) => {
+          const row = (
+            <TransactionRow
+              t={t}
+              onPress={() => setEditing(t)}
+              onLongPress={() => remove(t)}
+            />
+          );
+          // Only the first rows fade in one by one; the rest just appear.
+          const i = revealOrder.get(t._id);
+          return i === undefined ? row : <Reveal index={i + 1}>{row}</Reveal>;
+        }}
       />
       {editing && (
         <EditTransaction

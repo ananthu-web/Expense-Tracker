@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { View } from "react-native";
 import Animated, {
   Easing,
+  cancelAnimation,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
@@ -29,7 +30,11 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 const SIZE = 56; // wallet footprint
-const REST = 0.2; // how far the money sits out of the open wallet (0..1)
+const REST = 0.2;
+// "Ready to burst" tease while closed: every TEASE_MS the wallet strains for
+// the last STRAIN_MS of the cycle (shivers and puffs up; the lid stays shut).
+const TEASE_MS = 2200;
+const STRAIN_MS = 450; // how far the money sits out of the open wallet (0..1)
 const HEAD = 16; // headroom above the wallet (in 64-unit drawing space)
 const K = SIZE / 64; // drawing units -> points
 const POCKET_Y = 31; // drawing y of the pocket's edge; money is clipped below it
@@ -341,7 +346,6 @@ const coinBox = (cx: number, cy: number, r: number): Box => ({
  * swings up and back, then cash, a card and coins rise out of the wallet.
  */
 export function Wallet3D({ open }: { open: boolean }) {
-  const idle = useSharedValue(0);
   const squash = useSharedValue(0); // 0 normal .. 1 squashed down
   const lid = useSharedValue(0); // 0 closed .. 1 open (springs past 1)
   const glow = useSharedValue(0);
@@ -352,19 +356,25 @@ export function Wallet3D({ open }: { open: boolean }) {
   const coinA = useSharedValue(0);
   const coinB = useSharedValue(0);
   const items = [card, note2, note1, coinA, coinB];
-
-  useEffect(() => {
-    idle.set(
-      withRepeat(
-        withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
-  }, [idle]);
+  const tease = useSharedValue(0); // 0 -> 1 over each tease cycle
 
   useEffect(() => {
     const pop = { damping: 8, stiffness: 170 };
+    // Closed: start straining (after the close animation). Open: stay calm.
+    cancelAnimation(tease);
+    tease.set(0);
+    if (!open) {
+      tease.set(
+        withDelay(
+          700,
+          withRepeat(
+            withTiming(1, { duration: TEASE_MS, easing: Easing.linear }),
+            -1,
+            false,
+          ),
+        ),
+      );
+    }
     if (open) {
       // 1. Anticipation: squash down, then spring back up as the lid pops.
       squash.set(
@@ -421,15 +431,25 @@ export function Wallet3D({ open }: { open: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const float = useAnimatedStyle(() => ({
-    transform: [
-      { perspective: 400 },
-      { translateY: -2 + idle.get() * 4 + squash.get() * 3 },
-      { rotateY: `${-8 + idle.get() * 16}deg` },
-      { scaleX: 1 + squash.get() * 0.07 },
-      { scaleY: 1 - squash.get() * 0.12 },
-    ],
-  }));
+  /** 0 most of the cycle; 0 -> 1 -> 0 during the strain window. */
+  const strainOf = (t: number) => {
+    "worklet";
+    const u = (t * TEASE_MS - (TEASE_MS - STRAIN_MS)) / STRAIN_MS;
+    return u <= 0 || u >= 1 ? { u: 0, b: 0 } : { u, b: Math.sin(u * Math.PI) };
+  };
+  const float = useAnimatedStyle(() => {
+    const { u, b } = strainOf(tease.get());
+    const shake = b > 0 ? Math.sin(u * Math.PI * 7) * 5 * (1 - u) : 0;
+    return {
+      transform: [
+        { perspective: 400 },
+        { translateY: squash.get() * 3 - b * 2 },
+        { rotateZ: `${shake}deg` },
+        { scaleX: 1 + squash.get() * 0.07 + b * 0.06 },
+        { scaleY: 1 - squash.get() * 0.12 + b * 0.08 },
+      ],
+    };
+  });
   const lidStyle = useAnimatedStyle(() => ({
     transform: [
       { perspective: 450 },

@@ -3,7 +3,6 @@ import { useFocusEffect } from "expo-router";
 import { ChevronRight, TrendingDown, TrendingUp, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Modal,
   Pressable,
   RefreshControl,
@@ -16,6 +15,8 @@ import { Card } from "@/components/dashboard/Card";
 import { DailyChart } from "@/components/dashboard/DailyChart";
 import { FlowChart } from "@/components/dashboard/FlowChart";
 import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
+import { AnalyticsSkeleton, RowsSkeleton } from "@/components/Skeleton";
+import { Stagger } from "@/components/Reveal";
 import { HOME_BG, look } from "@/components/dashboard/look";
 import {
   PIE_COLORS,
@@ -162,223 +163,232 @@ export default function Analytics() {
           gap: 16,
         }}
       >
-        <Text style={{ color: look.title, fontSize: 22, fontWeight: "800" }}>
-          Analytics
-        </Text>
+        <Stagger>
+          <Text style={{ color: look.title, fontSize: 22, fontWeight: "800" }}>
+            Analytics
+          </Text>
 
-        {/* Period toggle */}
-        <View
-          style={{
-            flexDirection: "row",
-            padding: 4,
-            borderRadius: 18,
-            backgroundColor: "rgba(0,0,0,0.25)",
-          }}
-        >
-          {PERIODS.map((p) => (
-            <Pressable
-              key={p.id}
-              onPress={() => setPeriod(p.id)}
-              style={{
-                flex: 1,
-                alignItems: "center",
-                paddingVertical: 10,
-                borderRadius: 14,
-                backgroundColor: period === p.id ? "#000" : "transparent",
-              }}
-            >
-              <Text
-                style={{
-                  fontWeight: "700",
-                  color: period === p.id ? "#fff" : look.muted,
-                }}
-              >
-                {p.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {chips.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
+          {/* Period toggle */}
+          <View
+            style={{
+              flexDirection: "row",
+              padding: 4,
+              borderRadius: 18,
+              backgroundColor: "rgba(0,0,0,0.25)",
+            }}
           >
-            {chips.map((c) => (
+            {PERIODS.map((p) => (
               <Pressable
-                key={c.id}
-                onPress={() =>
-                  period === "monthly" ? setMonth(c.id) : setYear(c.id)
-                }
+                key={p.id}
+                onPress={() => setPeriod(p.id)}
                 style={{
-                  paddingHorizontal: 16,
-                  paddingVertical: 8,
-                  borderRadius: 999,
-                  backgroundColor:
-                    c.id === activeChip ? "#000" : "rgba(255,255,255,0.08)",
+                  flex: 1,
+                  alignItems: "center",
+                  paddingVertical: 10,
+                  borderRadius: 14,
+                  backgroundColor: period === p.id ? "#000" : "transparent",
                 }}
               >
                 <Text
                   style={{
-                    color: c.id === activeChip ? "#fff" : look.muted,
                     fontWeight: "700",
-                    fontSize: 13,
+                    color: period === p.id ? "#fff" : look.muted,
                   }}
                 >
-                  {c.label}
+                  {p.label}
                 </Text>
               </Pressable>
             ))}
-          </ScrollView>
-        )}
+          </View>
 
-        {!data ? (
-          error ? (
-            <Text
-              style={{ color: "#fb7185", textAlign: "center", marginTop: 30 }}
+          {chips.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
             >
-              {error}
-            </Text>
-          ) : (
-            <ActivityIndicator color="#fff" style={{ marginTop: 40 }} />
-          )
-        ) : (
-          <>
-            {/* Totals with change vs the previous period */}
-            <View style={{ gap: 10 }}>
-              <Stat
-                label="Income"
-                value={data.summary.income}
-                change={data.changes.incomeChange}
-                goodWhenUp
-                tone="income"
-                show={period !== "all"}
-              />
-              <Stat
-                label="Expenses"
-                value={data.summary.expense}
-                change={data.changes.expenseChange}
-                goodWhenUp={false}
-                tone="expense"
-                show={period !== "all"}
-              />
-              <Stat
-                label="Net Balance"
-                value={data.summary.balance}
-                change={data.changes.balanceChange}
-                goodWhenUp
-                tone="balance"
-                show={period !== "all"}
-              />
-            </View>
-
-            {data.pieChartData.length > 0 ? (
-              <>
-                <SpendingChart data={data.pieChartData} onSelect={setPick} />
-
-                {/* Every category, biggest first. Tap for its transactions */}
-                <Card>
+              {chips.map((c) => (
+                <Pressable
+                  key={c.id}
+                  onPress={() =>
+                    period === "monthly" ? setMonth(c.id) : setYear(c.id)
+                  }
+                  style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 8,
+                    borderRadius: 999,
+                    backgroundColor:
+                      c.id === activeChip ? "#000" : "rgba(255,255,255,0.08)",
+                  }}
+                >
                   <Text
                     style={{
-                      color: look.title,
+                      color: c.id === activeChip ? "#fff" : look.muted,
                       fontWeight: "700",
-                      marginBottom: 14,
+                      fontSize: 13,
                     }}
                   >
-                    Where it went
+                    {c.label}
                   </Text>
-                  <Text
-                    style={{
-                      color: look.muted,
-                      fontSize: 12,
-                      marginTop: -8,
-                      marginBottom: 14,
-                    }}
-                  >
-                    Tap a row to see its transactions
-                  </Text>
-                  <View style={{ gap: 16 }}>
-                    {data.pieChartData.map((d, i) => {
-                      const pct = total ? (d.value / total) * 100 : 0;
-                      const col = PIE_COLORS[i % PIE_COLORS.length];
-                      return (
-                        <Pressable
-                          key={d.name}
-                          onPress={() => setPick(d.name)}
-                          style={{
-                            backgroundColor: "rgba(255,255,255,0.06)",
-                            borderRadius: 16,
-                            padding: 12,
-                          }}
-                        >
-                          <View
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
+
+          {!data ? (
+            error ? (
+              <Text
+                style={{ color: "#fb7185", textAlign: "center", marginTop: 30 }}
+              >
+                {error}
+              </Text>
+            ) : (
+              <AnalyticsSkeleton />
+            )
+          ) : (
+            <>
+              {/* Totals with change vs the previous period */}
+              <View style={{ gap: 10 }}>
+                <Stat
+                  label="Income"
+                  value={data.summary.income}
+                  change={data.changes.incomeChange}
+                  goodWhenUp
+                  tone="income"
+                  show={period !== "all"}
+                />
+                <Stat
+                  label="Expenses"
+                  value={data.summary.expense}
+                  change={data.changes.expenseChange}
+                  goodWhenUp={false}
+                  tone="expense"
+                  show={period !== "all"}
+                />
+                <Stat
+                  label="Net Balance"
+                  value={data.summary.balance}
+                  change={data.changes.balanceChange}
+                  goodWhenUp
+                  tone="balance"
+                  show={period !== "all"}
+                />
+              </View>
+
+              {data.pieChartData.length > 0 ? (
+                <>
+                  <SpendingChart data={data.pieChartData} onSelect={setPick} />
+
+                  {/* Every category, biggest first. Tap for its transactions */}
+                  <Card>
+                    <Text
+                      style={{
+                        color: look.title,
+                        fontWeight: "700",
+                        marginBottom: 14,
+                      }}
+                    >
+                      Where it went
+                    </Text>
+                    <Text
+                      style={{
+                        color: look.muted,
+                        fontSize: 12,
+                        marginTop: -8,
+                        marginBottom: 14,
+                      }}
+                    >
+                      Tap a row to see its transactions
+                    </Text>
+                    <View style={{ gap: 16 }}>
+                      {data.pieChartData.map((d, i) => {
+                        const pct = total ? (d.value / total) * 100 : 0;
+                        const col = PIE_COLORS[i % PIE_COLORS.length];
+                        return (
+                          <Pressable
+                            key={d.name}
+                            onPress={() => setPick(d.name)}
                             style={{
-                              flexDirection: "row",
-                              justifyContent: "space-between",
-                              marginBottom: 7,
-                            }}
-                          >
-                            <Text style={{ color: "#fff", fontWeight: "700" }}>
-                              {d.name}
-                            </Text>
-                            <Text style={{ color: "#fff", fontWeight: "800" }}>
-                              {rupees(d.value, 0)}
-                              <Text
-                                style={{ color: look.muted, fontWeight: "600" }}
-                              >
-                                {"  "}
-                                {pct.toFixed(0)}%
-                              </Text>
-                              <Text> </Text>
-                              <ChevronRight size={14} color={look.muted} />
-                            </Text>
-                          </View>
-                          <View
-                            style={{
-                              height: 8,
-                              borderRadius: 4,
-                              backgroundColor: look.track,
+                              backgroundColor: "rgba(255,255,255,0.06)",
+                              borderRadius: 16,
+                              padding: 12,
                             }}
                           >
                             <View
                               style={{
+                                flexDirection: "row",
+                                justifyContent: "space-between",
+                                marginBottom: 7,
+                              }}
+                            >
+                              <Text
+                                style={{ color: "#fff", fontWeight: "700" }}
+                              >
+                                {d.name}
+                              </Text>
+                              <Text
+                                style={{ color: "#fff", fontWeight: "800" }}
+                              >
+                                {rupees(d.value, 0)}
+                                <Text
+                                  style={{
+                                    color: look.muted,
+                                    fontWeight: "600",
+                                  }}
+                                >
+                                  {"  "}
+                                  {pct.toFixed(0)}%
+                                </Text>
+                                <Text> </Text>
+                                <ChevronRight size={14} color={look.muted} />
+                              </Text>
+                            </View>
+                            <View
+                              style={{
                                 height: 8,
                                 borderRadius: 4,
-                                width: `${Math.max(pct, 2)}%`,
-                                backgroundColor: col,
+                                backgroundColor: look.track,
                               }}
-                            />
-                          </View>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
+                            >
+                              <View
+                                style={{
+                                  height: 8,
+                                  borderRadius: 4,
+                                  width: `${Math.max(pct, 2)}%`,
+                                  backgroundColor: col,
+                                }}
+                              />
+                            </View>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </Card>
+                </>
+              ) : (
+                <Card>
+                  <Text style={{ color: look.muted, textAlign: "center" }}>
+                    No expenses in {data.currentMonthLabel || "this period"}
+                  </Text>
                 </Card>
-              </>
-            ) : (
-              <Card>
-                <Text style={{ color: look.muted, textAlign: "center" }}>
-                  No expenses in {data.currentMonthLabel || "this period"}
-                </Text>
-              </Card>
-            )}
+              )}
 
-            {period === "monthly" && activeMonth && (
-              <DailyChart
-                daily={daily}
-                label={activeMonth}
-                days={new Date(
-                  Number(activeMonth.slice(0, 4)),
-                  Number(activeMonth.slice(5, 7)),
-                  0,
-                ).getDate()}
-              />
-            )}
+              {period === "monthly" && activeMonth && (
+                <DailyChart
+                  daily={daily}
+                  label={activeMonth}
+                  days={new Date(
+                    Number(activeMonth.slice(0, 4)),
+                    Number(activeMonth.slice(5, 7)),
+                    0,
+                  ).getDate()}
+                />
+              )}
 
-            <FlowChart data={data.trendData} />
-          </>
-        )}
+              <FlowChart data={data.trendData} />
+            </>
+          )}
+        </Stagger>
       </ScrollView>
 
       {pick && (
@@ -542,7 +552,7 @@ function CategorySheet({
             error ? (
               <Text style={{ color: "#fb7185" }}>{error}</Text>
             ) : (
-              <ActivityIndicator color="#fff" />
+              <RowsSkeleton count={4} />
             )
           ) : (
             <ScrollView showsVerticalScrollIndicator={false}>

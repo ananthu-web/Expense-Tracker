@@ -1,6 +1,6 @@
 import { useRouter, useSegments } from "expo-router";
 import { CalendarDays } from "lucide-react-native";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
   Animated,
   NativeScrollEvent,
@@ -41,7 +41,7 @@ export function AppHeader() {
   const insets = useSafeAreaInsets();
   const tab = useSegments().at(-1) ?? "";
   const scrolled = useHeaderStore((s) => !!s.scrolled[tab]);
-  const fade = useRef(new Animated.Value(0)).current;
+  const [fade] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.timing(fade, {
       toValue: scrolled ? 1 : 0,

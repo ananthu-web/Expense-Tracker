@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
+import { Stagger } from "@/components/Reveal";
 import { HOME_BG, look } from "@/components/dashboard/look";
 import { isAxiosError } from "axios";
 import { api, getErrorMessage } from "@/lib/api";
@@ -154,215 +155,226 @@ export default function Add() {
             gap: 18,
           }}
         >
-          <Text style={{ color: look.title, fontSize: 22, fontWeight: "800" }}>
-            Add Transaction
-          </Text>
+          <Stagger>
+            <Text
+              style={{ color: look.title, fontSize: 22, fontWeight: "800" }}
+            >
+              Add Transaction
+            </Text>
 
-          {/* Type toggle */}
-          <View
-            style={{
-              flexDirection: "row",
-              padding: 4,
-              borderRadius: 18,
-              backgroundColor: "rgba(0,0,0,0.25)",
-            }}
-          >
-            {(["Expense", "Income"] as const).map((t) => {
-              const on = type === t;
-              const Icon = t === "Expense" ? TrendingDown : TrendingUp;
-              return (
-                <Pressable
-                  key={t}
-                  onPress={() => pickType(t)}
-                  style={{
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    paddingVertical: 11,
-                    borderRadius: 14,
-                    backgroundColor: on
-                      ? t === "Expense"
-                        ? "#f43f5e"
-                        : "#10b981"
-                      : "transparent",
-                  }}
-                >
-                  <Icon size={16} color={on ? "#fff" : look.muted} />
-                  <Text
+            {/* Type toggle */}
+            <View
+              style={{
+                flexDirection: "row",
+                padding: 4,
+                borderRadius: 18,
+                backgroundColor: "rgba(0,0,0,0.25)",
+              }}
+            >
+              {(["Expense", "Income"] as const).map((t) => {
+                const on = type === t;
+                const Icon = t === "Expense" ? TrendingDown : TrendingUp;
+                return (
+                  <Pressable
+                    key={t}
+                    onPress={() => pickType(t)}
                     style={{
-                      fontWeight: "700",
-                      color: on ? "#fff" : look.muted,
+                      flex: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      paddingVertical: 11,
+                      borderRadius: 14,
+                      backgroundColor: on
+                        ? t === "Expense"
+                          ? "#f43f5e"
+                          : "#10b981"
+                        : "transparent",
                     }}
                   >
-                    {t}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+                    <Icon size={16} color={on ? "#fff" : look.muted} />
+                    <Text
+                      style={{
+                        fontWeight: "700",
+                        color: on ? "#fff" : look.muted,
+                      }}
+                    >
+                      {t}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
 
-          {/* Amount */}
-          <View
-            style={[
-              box,
-              {
-                flexDirection: "row",
-                alignItems: "center",
-                paddingHorizontal: 16,
-                borderColor: amount ? accent : "rgba(255,255,255,0.14)",
-              },
-            ]}
-          >
-            <Text
-              style={{ color: look.muted, fontSize: 26, fontWeight: "600" }}
-            >
-              ₹
-            </Text>
-            <TextInput
-              value={amount}
-              onChangeText={(t) => {
-                setAmount(t.replace(/[^0-9.]/g, ""));
-                setError("");
-              }}
-              placeholder="0.00"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              keyboardType="decimal-pad"
-              style={{
-                flex: 1,
-                color: "#fff",
-                fontSize: 32,
-                fontWeight: "800",
-                paddingVertical: 14,
-                paddingLeft: 8,
-              }}
-            />
-          </View>
-
-          {/* Date */}
-          <View style={{ gap: 8 }}>
-            <Label text="DATE" />
+            {/* Amount */}
             <View
               style={[
                 box,
                 {
                   flexDirection: "row",
                   alignItems: "center",
-                  justifyContent: "space-between",
                   paddingHorizontal: 16,
-                  paddingVertical: 8,
+                  borderColor: amount ? accent : "rgba(255,255,255,0.14)",
                 },
               ]}
             >
-              <DateField value={date} onChange={setDate} maximumDate={new Date()}>
-
-                <Text style={{ color: "#fff", fontWeight: "700" }}>{ymd(date)}</Text>
-
-              </DateField>
-            </View>
-          </View>
-
-          {/* Category */}
-          <View
-            style={{ gap: 8 }}
-            onLayout={(e) => {
-              const { y, height } = e.nativeEvent.layout;
-              sectionBottom.current = y + height;
-            }}
-          >
-            <Label text="CATEGORY" />
-            {categories.length === 0 && (
-              <Text style={{ color: look.muted, fontSize: 13 }}>
-                No categories yet. Add some in Account → Categories.
+              <Text
+                style={{ color: look.muted, fontSize: 26, fontWeight: "600" }}
+              >
+                ₹
               </Text>
-            )}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {categories.map((c) => {
-                const on = category === c;
-                return (
-                  <Pressable
-                    key={c}
-                    onPress={() => {
-                      setCategory(c);
-                      setError("");
-                      Keyboard.dismiss();
-                    }}
-                    style={{
-                      width: "31.5%",
-                      alignItems: "center",
-                      paddingVertical: 10,
-                      paddingHorizontal: 4,
-                      borderRadius: 14,
-                      backgroundColor: on ? accent : "rgba(255,255,255,0.08)",
-                    }}
-                  >
-                    <Text
-                      numberOfLines={1}
+              <TextInput
+                value={amount}
+                onChangeText={(t) => {
+                  setAmount(t.replace(/[^0-9.]/g, ""));
+                  setError("");
+                }}
+                placeholder="0.00"
+                placeholderTextColor="rgba(255,255,255,0.3)"
+                keyboardType="decimal-pad"
+                style={{
+                  flex: 1,
+                  color: "#fff",
+                  fontSize: 32,
+                  fontWeight: "800",
+                  paddingVertical: 14,
+                  paddingLeft: 8,
+                }}
+              />
+            </View>
+
+            {/* Date */}
+            <View style={{ gap: 8 }}>
+              <Label text="DATE" />
+              <View
+                style={[
+                  box,
+                  {
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingHorizontal: 16,
+                    paddingVertical: 8,
+                  },
+                ]}
+              >
+                <DateField
+                  value={date}
+                  onChange={setDate}
+                  maximumDate={new Date()}
+                >
+                  <Text style={{ color: "#fff", fontWeight: "700" }}>
+                    {ymd(date)}
+                  </Text>
+                </DateField>
+              </View>
+            </View>
+
+            {/* Category */}
+            <View
+              style={{ gap: 8 }}
+              onLayout={(e) => {
+                const { y, height } = e.nativeEvent.layout;
+                sectionBottom.current = y + height;
+              }}
+            >
+              <Label text="CATEGORY" />
+              {categories.length === 0 && (
+                <Text style={{ color: look.muted, fontSize: 13 }}>
+                  No categories yet. Add some in Account → Categories.
+                </Text>
+              )}
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {categories.map((c) => {
+                  const on = category === c;
+                  return (
+                    <Pressable
+                      key={c}
+                      onPress={() => {
+                        setCategory(c);
+                        setError("");
+                        Keyboard.dismiss();
+                      }}
                       style={{
-                        fontSize: 12,
-                        fontWeight: "700",
-                        color: on ? "#fff" : "rgba(255,255,255,0.8)",
+                        width: "31.5%",
+                        alignItems: "center",
+                        paddingVertical: 10,
+                        paddingHorizontal: 4,
+                        borderRadius: 14,
+                        backgroundColor: on ? accent : "rgba(255,255,255,0.08)",
                       }}
                     >
-                      {c}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+                      <Text
+                        numberOfLines={1}
+                        style={{
+                          fontSize: 12,
+                          fontWeight: "700",
+                          color: on ? "#fff" : "rgba(255,255,255,0.8)",
+                        }}
+                      >
+                        {c}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <TextInput
+                value={notes}
+                onChangeText={setNotes}
+                // Scroll just enough to leave a small gap above the keyboard.
+                onFocus={() =>
+                  setTimeout(() => {
+                    const y = sectionBottom.current - viewHeight.current + 16;
+                    if (y > 0)
+                      scrollRef.current?.scrollTo({ y, animated: true });
+                  }, 250)
+                }
+                placeholder={HINTS[category] ?? "Add a note... (optional)"}
+                placeholderTextColor="rgba(255,255,255,0.35)"
+                style={[box, input]}
+              />
             </View>
-            <TextInput
-              value={notes}
-              onChangeText={setNotes}
-              // Scroll just enough to leave a small gap above the keyboard.
-              onFocus={() =>
-                setTimeout(() => {
-                  const y = sectionBottom.current - viewHeight.current + 16;
-                  if (y > 0) scrollRef.current?.scrollTo({ y, animated: true });
-                }, 250)
-              }
-              placeholder={HINTS[category] ?? "Add a note... (optional)"}
-              placeholderTextColor="rgba(255,255,255,0.35)"
-              style={[box, input]}
-            />
-          </View>
 
-          {error !== "" && (
-            <Text style={{ color: "#fb7185", fontWeight: "600" }}>{error}</Text>
-          )}
-
-          {/* Save */}
-          <Pressable
-            onPress={save}
-            disabled={loading || !amount || !category}
-            style={{
-              opacity: loading || !amount || !category ? 0.45 : 1,
-              borderRadius: 20,
-              backgroundColor: accent,
-              paddingVertical: 16,
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              shadowColor: accent,
-              shadowOpacity: 0.5,
-              shadowRadius: 14,
-              shadowOffset: { width: 0, height: 6 },
-            }}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <>
-                <Text
-                  style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}
-                >
-                  Save {type}
-                </Text>
-                <ArrowRight size={18} color="#fff" />
-              </>
+            {error !== "" && (
+              <Text style={{ color: "#fb7185", fontWeight: "600" }}>
+                {error}
+              </Text>
             )}
-          </Pressable>
+
+            {/* Save */}
+            <Pressable
+              onPress={save}
+              disabled={loading || !amount || !category}
+              style={{
+                opacity: loading || !amount || !category ? 0.45 : 1,
+                borderRadius: 20,
+                backgroundColor: accent,
+                paddingVertical: 16,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                shadowColor: accent,
+                shadowOpacity: 0.5,
+                shadowRadius: 14,
+                shadowOffset: { width: 0, height: 6 },
+              }}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Text
+                    style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}
+                  >
+                    Save {type}
+                  </Text>
+                  <ArrowRight size={18} color="#fff" />
+                </>
+              )}
+            </Pressable>
+          </Stagger>
         </ScrollView>
       </KeyboardAvoidingView>
     </LinearGradient>

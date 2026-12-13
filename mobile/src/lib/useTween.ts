@@ -18,7 +18,6 @@ export function useTween(
 ) {
   const [t, setT] = useState(0);
   useEffect(() => {
-    setT(0);
     if (!on) return;
     let raf = 0;
     const t0 = Date.now();
@@ -28,7 +27,10 @@ export function useTween(
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      setT(0); // reset when it stops or the key changes
+    };
   }, [on, key, ms, ease]);
   return t;
 }
