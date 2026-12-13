@@ -15,6 +15,7 @@ import { InsightsRow } from "@/components/dashboard/InsightsRow";
 import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { useHeaderHeight, useHeaderScroll } from "@/components/AppHeader";
 import { monthLabel, useDashboard } from "@/lib/dashboard";
+import { useScrollReveal } from "@/lib/scrollReveal";
 import { useAuthStore } from "@/store/auth";
 import { HOME_BG, look } from "@/components/dashboard/look";
 
@@ -31,6 +32,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const headerScroll = useHeaderScroll("home");
+  const reveal = useScrollReveal();
   const user = useAuthStore((s) => s.user);
   const [month, setMonth] = useState("");
   const { data, insights, loading, refreshing, error, reload } =
@@ -47,7 +49,12 @@ export default function Home() {
       style={{ flex: 1 }}
     >
       <ScrollView
-        {...headerScroll}
+        scrollEventThrottle={16}
+        onLayout={reveal.scrollProps.onLayout}
+        onScroll={(e) => {
+          headerScroll.onScroll(e);
+          reveal.scrollProps.onScroll(e);
+        }}
         contentContainerStyle={{
           paddingTop: headerHeight + 12,
           paddingBottom: insets.bottom + 120,
@@ -152,9 +159,20 @@ export default function Home() {
             )}
 
             {data.pieChartData.length > 0 && (
-              <SpendingChart data={data.pieChartData} />
+              <SpendingChart
+                data={data.pieChartData}
+                playKey={reveal.playKey}
+              />
             )}
-            {data.trendData.length > 0 && <FlowChart data={data.trendData} />}
+            {data.trendData.length > 0 && (
+              <View onLayout={reveal.onTargetLayout}>
+                <FlowChart
+                  data={data.trendData}
+                  play={reveal.revealed}
+                  playKey={reveal.playKey}
+                />
+              </View>
+            )}
           </>
         )}
       </ScrollView>

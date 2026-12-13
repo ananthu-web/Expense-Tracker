@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedProps,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
+import { Pressable, Text, View } from "react-native";
 import Svg, {
   Defs,
   G,
   Line,
   LinearGradient,
+  Path,
   Rect,
   Stop,
   Text as SvgText,
@@ -24,6 +26,11 @@ const BASE = 24; // room for month labels
 const LEFT = 36; // room for the ₹ scale
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+// Depth of the 3D bars: how far the top and side faces extend right / up.
+const DX = 5;
+const DY = 4;
 
 /** 12500 -> "12.5k" */
 function short(n: number) {
@@ -40,6 +47,8 @@ function Bar({
   plot,
   width,
   fill,
+  top,
+  side,
   grow,
   dim,
 }: {
@@ -49,49 +58,77 @@ function Bar({
   plot: number;
   width: number;
   fill: string;
-  grow: { get: () => number };
+  top: string;
+  side: string;
+  grow: SharedValue<number>; // 0..1, runs on the UI thread
   dim: boolean;
 }) {
   const full = (value / max) * plot;
-  const props = useAnimatedProps(() => {
+  const front = useAnimatedProps(() => {
     const h = Math.max(full * grow.get(), value > 0 ? 3 : 0);
     return { y: plot - h, height: h };
   });
+  const topFace = useAnimatedProps(() => {
+    const y = plot - Math.max(full * grow.get(), value > 0 ? 3 : 0);
+    return {
+      d: `M${x} ${y} L${x + DX} ${y - DY} L${x + width + DX} ${y - DY} L${x + width} ${y} Z`,
+    };
+  });
+  const sideFace = useAnimatedProps(() => {
+    const y = plot - Math.max(full * grow.get(), value > 0 ? 3 : 0);
+    return {
+      d: `M${x + width} ${y} L${x + width + DX} ${y - DY} L${x + width + DX} ${plot - DY} L${x + width} ${plot} Z`,
+    };
+  });
   return (
-    <AnimatedRect
-      x={x}
-      width={width}
-      rx={6}
-      fill={fill}
-      opacity={dim ? 0.35 : 1}
-      animatedProps={props}
-    />
+    <G opacity={dim ? 0.35 : 1}>
+      {/* Floor shadow */}
+      <Rect
+        x={x + 2}
+        y={plot}
+        width={width + DX}
+        height={3}
+        rx={1.5}
+        fill="#000"
+        opacity={0.3}
+      />
+      <AnimatedRect x={x} width={width} fill={fill} animatedProps={front} />
+      <AnimatedPath fill={side} animatedProps={sideFace} />
+      <AnimatedPath fill={top} animatedProps={topFace} />
+    </G>
   );
 }
 
 export function FlowChart({
   data,
+  play = true,
+  playKey = 0,
 }: {
   data: { month: string; Income: number; Expense: number }[];
+  /** false keeps the bars flat (waiting to scroll into view). */
+  play?: boolean;
+  /** Change this number to replay the grow animation. */
+  playKey?: number;
 }) {
   const [w, setW] = useState(0);
   const rows = data.slice(-6);
   const [picked, setPicked] = useState<number | null>(null);
-  const grow = useSharedValue(0);
   const sig = rows.map((r) => `${r.month}${r.Income}${r.Expense}`).join("|");
 
+  const grow = useSharedValue(0);
   useEffect(() => {
     grow.set(0);
+    if (!play) return;
     grow.set(
-      withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }),
     );
-  }, [sig, grow]);
+  }, [sig, grow, play, playKey]);
 
   const rawMax = Math.max(1, ...rows.flatMap((r) => [r.Income, r.Expense]));
   const max = rawMax; // top grid line = max
   const plotW = Math.max(w - LEFT, 0);
   const slot = plotW / Math.max(rows.length, 1);
-  const bar = Math.min(18, slot / 3);
+  const bar = Math.min(16, (slot - DX * 2) / 3);
   const plot = H - BASE;
   const idx = picked ?? rows.length - 1;
   const sel = rows[idx];
@@ -161,6 +198,8 @@ export function FlowChart({
                       plot={plot}
                       width={bar}
                       fill="url(#gi)"
+                      top="#6ee7b7"
+                      side="#047857"
                       grow={grow}
                       dim={dim}
                     />
@@ -171,6 +210,8 @@ export function FlowChart({
                       plot={plot}
                       width={bar}
                       fill="url(#ge)"
+                      top="#fda4af"
+                      side="#be123c"
                       grow={grow}
                       dim={dim}
                     />

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import AnimatedSplash from "@/components/AnimatedSplash";
+import { useAppReady } from "@/store/appReady";
 import SyncBanner from "@/components/SyncBanner";
 import { useOfflineStore } from "@/store/offline";
 import { useAuthStore } from "@/store/auth";
@@ -48,7 +49,10 @@ export default function RootLayout() {
   }, [authReady, token]);
 
   const [showSplash, setShowSplash] = useState(true);
-  const endSplash = useCallback(() => setShowSplash(false), []);
+  const endSplash = useCallback(() => {
+    setShowSplash(false);
+    useAppReady.getState().finish();
+  }, []);
 
   const ready = themeReady && onboardingSeen !== null && authReady;
 
