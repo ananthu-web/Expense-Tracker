@@ -1,4 +1,4 @@
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { DateField } from "@/components/DateField";
 import { X } from "lucide-react-native";
 import { useState } from "react";
 import {
@@ -181,17 +181,11 @@ export default function EditTransaction({
                 },
               ]}
             >
-              <Text style={{ color: "#fff", fontWeight: "700" }}>
-                {ymd(date)}
-              </Text>
-              <DateTimePicker
-                value={date}
-                mode="date"
-                display="compact"
-                themeVariant="dark"
-                maximumDate={new Date()}
-                onValueChange={(_, d) => setDate(d)}
-              />
+              <DateField value={date} onChange={setDate} maximumDate={new Date()}>
+
+                <Text style={{ color: "#fff", fontWeight: "700" }}>{ymd(date)}</Text>
+
+              </DateField>
             </View>
 
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

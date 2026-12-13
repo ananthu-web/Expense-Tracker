@@ -1,4 +1,4 @@
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { DateField } from "@/components/DateField";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react-native";
@@ -245,17 +245,11 @@ export default function Add() {
                 },
               ]}
             >
-              <Text style={{ color: "#fff", fontWeight: "700" }}>
-                {ymd(date)}
-              </Text>
-              <DateTimePicker
-                value={date}
-                mode="date"
-                display="compact"
-                themeVariant="dark"
-                maximumDate={new Date()}
-                onValueChange={(_, d) => setDate(d)}
-              />
+              <DateField value={date} onChange={setDate} maximumDate={new Date()}>
+
+                <Text style={{ color: "#fff", fontWeight: "700" }}>{ymd(date)}</Text>
+
+              </DateField>
             </View>
           </View>
 
