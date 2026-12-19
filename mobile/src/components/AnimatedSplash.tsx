@@ -50,12 +50,12 @@ function Dot({ delay }: { delay: number }) {
 // The 3 chart bars above the wallet, in the 509x485 logo picture's pixels
 // (they match the bars on the native launch screen).
 const BARS = [
-  { x0: 79.2, x1: 121.0, y0: 100.2 },
-  { x0: 141.9, x1: 185.0, y0: 61.4 },
-  { x0: 205.8, x1: 248.9, y0: 22.3 },
+  { x0: 79.6, x1: 121.6, y0: 102.2 },
+  { x0: 142.6, x1: 184.6, y0: 63 },
+  { x0: 205.6, x1: 247.6, y0: 23.8 },
 ];
-const BAR_BOTTOM = 148.5;
-const BAR_RADIUS = 11.7;
+const BAR_BOTTOM = 151.2;
+const BAR_RADIUS = 10.5;
 const SCALE = LOGO_W / 509;
 const BAR_STEP_MS = 220; // delay between one bar lighting up and the next
 const BAR_CYCLE_MS = 3 * BAR_STEP_MS + 500;
