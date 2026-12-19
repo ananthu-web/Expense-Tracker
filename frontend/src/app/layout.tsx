@@ -4,7 +4,7 @@ import Providers from './providers';
 export const metadata = {
   title: 'ExpenseTrack',
   manifest: '/manifest.json',
-  icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
+  icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'ExpenseTrack', statusBarStyle: 'black-translucent' },
   other: { 'mobile-web-app-capable': 'yes' },
 };
