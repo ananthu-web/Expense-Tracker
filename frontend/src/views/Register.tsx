@@ -31,7 +31,7 @@ export default function Register() {
   const shake = useMotionValue(0);
 
   useEffect(() => {
-    if (!localStorage.getItem('hasSeenOnboarding')) router.replace('/welcome');
+    if (!localStorage.getItem('hasSeenOnboarding')) router.replace('/onboarding');
     return () => {
       if (slowTimer.current) clearTimeout(slowTimer.current);
     };

@@ -6,12 +6,20 @@ import { useEffect, useState } from 'react';
 import { SLIDE_LAYERS } from '../lib/slideLayers';
 import { useSize } from '../lib/useSize';
 import { Brand } from '../ui/Brand';
+import { Glow } from '../ui/Glow';
+import { HeroScene } from '../ui/HeroScene';
 import { PrimaryButton } from '../ui/PrimaryButton';
 import { SlideScene } from '../ui/SlideScene';
 
-type Slide = { id: string; scene: keyof typeof SLIDE_LAYERS; title: string; description: string };
+type Slide = { id: string; scene: keyof typeof SLIDE_LAYERS | 'hero'; title: string; description: string };
 
 const SLIDES: Slide[] = [
+  {
+    id: 'welcome',
+    scene: 'hero',
+    title: 'Track Your Spending. Control Your Money.',
+    description: 'Track expenses with smart insights.',
+  },
   {
     id: 'track',
     scene: 'wallet',
@@ -32,6 +40,7 @@ const SLIDES: Slide[] = [
   },
 ];
 
+const HERO_RATIO = 1920 / 1600;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 function SlideView({
@@ -73,7 +82,14 @@ function SlideView({
       <motion.div
         style={{ width: size, height: size, marginTop: 32, opacity: imgOpacity, transform: imgTransform }}
       >
-        <SlideScene name={slide.scene} size={size} active={active} />
+        {slide.scene === 'hero' ? (
+          <div style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+            <Glow size={size * 0.8} max={0.25} />
+            <HeroScene width={size} height={size / HERO_RATIO} />
+          </div>
+        ) : (
+          <SlideScene name={slide.scene} size={size} active={active} />
+        )}
       </motion.div>
       <motion.div style={{ marginTop: 16, alignItems: 'center', opacity: txtOpacity, transform: txtTransform }}>
         <div style={{ marginBottom: 12, textAlign: 'center', fontSize: 28, fontWeight: 800, color: '#fff' }}>{slide.title}</div>
@@ -171,7 +187,7 @@ export default function Onboarding() {
           ))}
         </div>
 
-        <PrimaryButton onClick={next}>{last ? 'Start Tracking' : 'Next'}</PrimaryButton>
+        <PrimaryButton onClick={next}>{last ? 'Start Tracking' : page === 0 ? 'Get Started' : 'Next'}</PrimaryButton>
       </motion.div>
     </div>
   );
