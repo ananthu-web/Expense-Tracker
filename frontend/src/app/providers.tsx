@@ -1,38 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Toaster } from 'react-hot-toast';
 import axios from 'axios';
+import { useCallback, useEffect, useState } from 'react';
+import { useAppReady } from '../store/useAppReadyStore';
 import { useAppStore } from '../store/useAppStore';
-import { useThemeStore } from '../store/useThemeStore';
-import WakeUpScreen from '../components/WakeUpScreen';
+import { useOfflineStore } from '../store/useOfflineStore';
+import { AnimatedSplash } from '../ui/AnimatedSplash';
+import { DialogHost } from '../ui/DialogHost';
+import { SyncBanner } from '../ui/SyncBanner';
+import { WakeUpScreen } from '../ui/WakeUpScreen';
 
 // Base URL for API requests (needed in production, where the API is a separate host)
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL || '';
+
+// Every request carries the saved login
+axios.interceptors.request.use((config) => {
+  const token = useAppStore.getState().token;
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
 // Global Axios interceptor: 401 -> logout, network error -> server asleep
 axios.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    if (error.response && error.response.status === 401 && useAppStore.getState().token) {
       useAppStore.getState().logout();
     }
-    if (!error.response && error.message === 'Network Error') {
+    if (!error.response && error.message === 'Network Error' && navigator.onLine) {
       useAppStore.getState().setServerAwake(false);
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
-  const isDark = useThemeStore((s) => s.isDark);
+  const [showSplash, setShowSplash] = useState(true);
+  const token = useAppStore((s) => s.token);
   const setServerAwake = useAppStore((s) => s.setServerAwake);
 
   useEffect(() => {
-    // Read persisted auth/theme from localStorage only on the client
+    // Read the saved login from localStorage only on the client
     useAppStore.getState().hydrate();
-    useThemeStore.getState().hydrate();
+    useOfflineStore.getState().hydrate();
     setMounted(true);
   }, []);
 
@@ -46,32 +57,35 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         if (axios.isAxiosError(err) && (err.code === 'ECONNABORTED' || !err.response)) setServerAwake(false);
       }
     };
-    checkServer();
+    void checkServer();
   }, [setServerAwake]);
+
+  // Send transactions saved offline: when logged in, when the page comes back, when the network returns
+  useEffect(() => {
+    if (!token) return;
+    const run = () => void useOfflineStore.getState().sync();
+    run();
+    window.addEventListener('online', run);
+    const onVisible = () => document.visibilityState === 'visible' && run();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('online', run);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [token]);
+
+  const endSplash = useCallback(() => {
+    setShowSplash(false);
+    useAppReady.getState().finish();
+  }, []);
 
   return (
     <>
-      <Toaster
-        position="top-center"
-        reverseOrder={false}
-        containerStyle={{ top: 'max(env(safe-area-inset-top), 16px)' }}
-        toastOptions={{
-          style: {
-            background: isDark ? '#1f2937' : '#fff',
-            color: isDark ? '#f1f5f9' : '#0f172a',
-            borderRadius: '16px',
-            boxShadow: isDark ? '0 8px 30px rgba(0,0,0,0.3)' : '0 8px 30px rgba(0,0,0,0.08)',
-            fontWeight: '600',
-            fontSize: '14px',
-            padding: '12px 16px',
-            border: isDark ? '1px solid #374151' : '1px solid #f1f5f9',
-          },
-          success: { iconTheme: { primary: '#10b981', secondary: isDark ? '#1f2937' : '#fff' } },
-          error: { iconTheme: { primary: '#f43f5e', secondary: isDark ? '#1f2937' : '#fff' } },
-        }}
-      />
-      <WakeUpScreen />
       {mounted ? children : null}
+      <SyncBanner />
+      <DialogHost />
+      <WakeUpScreen />
+      {showSplash && <AnimatedSplash onDone={endSplash} />}
     </>
   );
 }

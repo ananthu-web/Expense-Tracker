@@ -1,86 +1,73 @@
 @import "tailwindcss";
 
-/* ── Dark mode class-based variant (Tailwind v4) ─────────── */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* ── Light mode CSS variables ───────────────────────────── */
-:root {
-  --background: #f4f5f9;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-border: rgba(0, 0, 0, 0.04);
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-}
-
-/* ── Dark mode CSS variables ────────────────────────────── */
-.dark {
-  --background: #0b1220;
-  --foreground: #f1f5f9;
-  --card: #111827;
-  --card-border: rgba(255, 255, 255, 0.06);
-  --primary: #818cf8;
-  --primary-foreground: #ffffff;
-}
-
+/*
+ * Web version of the mobile app: same dark look, same sizes.
+ * Every <div> behaves like a React Native <View> (flex column, no shrink),
+ * so the layout rules written for the phone carry over unchanged.
+ */
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-html {
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
+html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   margin: 0;
   padding: 0;
-  min-height: 100vh;
-  width: 100%;
+  height: 100%;
+  background: #0b1020;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  overscroll-behavior: none;
 }
 
-#root {
-  min-height: 100vh;
-  width: 100%;
+body div {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* Premium Card Styles */
-.glass-card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  border-radius: 24px;
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+button:disabled {
+  cursor: default;
 }
 
-.text-glow {
-  text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
+input {
+  font: inherit;
+  color: #fff;
   background: transparent;
+  border: 0;
+  outline: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 8px;
+input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  opacity: 1;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: #374151;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+input[type='date'] {
+  color-scheme: dark;
 }
 
-/* Hide scrollbar for clean UI but keep functionality */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -89,22 +76,11 @@ body {
   scrollbar-width: none;
 }
 
-/* Modern Input resets */
-input, select, textarea {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-/* Prevent auto-zoom on mobile devices */
-@media screen and (max-width: 768px) {
-  input, select, textarea {
-    font-size: 16px !important;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
-
-/* Global transition for smooth theme switching */
-*, *::before, *::after {
-  transition-property: background-color, border-color, color, fill, stroke;
-  transition-timing-function: ease;
-  transition-duration: 200ms;
+.spin {
+  animation: spin 0.9s linear infinite;
 }

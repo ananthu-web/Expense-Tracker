@@ -2,18 +2,19 @@ import '../index.css';
 import Providers from './providers';
 
 export const metadata = {
-  title: 'Expense Tracker',
+  title: 'ExpenseTrack',
   manifest: '/manifest.json',
   icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
-  appleWebApp: { capable: true, title: 'Expense Tracker', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'ExpenseTrack', statusBarStyle: 'black-translucent' },
   other: { 'mobile-web-app-capable': 'yes' },
 };
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0f172a',
+  themeColor: '#0b1020',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

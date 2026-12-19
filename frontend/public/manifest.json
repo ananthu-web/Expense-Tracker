@@ -1,11 +1,11 @@
 {
-  "name": "Expense Tracker",
-  "short_name": "ExpenseTracker",
+  "name": "ExpenseTrack",
+  "short_name": "ExpenseTrack",
   "description": "Track your expenses and income with ease",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#6366f1",
+  "background_color": "#0b1020",
+  "theme_color": "#4f46e5",
   "icons": [
     {
       "src": "/favicon.svg",

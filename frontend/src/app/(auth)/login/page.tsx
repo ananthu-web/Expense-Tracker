@@ -1,3 +1,3 @@
-import Login from '../../../views/Auth/Login';
+import Login from '../../../views/Login';
 
 export default Login;

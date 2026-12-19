@@ -1,220 +1,249 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useAppStore } from '../store/useAppStore';
-import toast from 'react-hot-toast';
-import { Filter, Search, Receipt, ChevronDown } from 'lucide-react';
-import TransactionItem from '../components/TransactionItem';
-import EditTransactionModal from '../components/EditTransactionModal';
-import type { Transaction } from '../types';
+import { Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { getErrorMessage } from '../lib/api';
+import { monthLabel } from '../lib/format';
+import { look } from '../lib/look';
+import type { Txn } from '../lib/types';
+import { alertDialog } from '../store/useDialogStore';
+import { useCategoryStore } from '../store/useCategoryStore';
+import { useDataStore } from '../store/useDataStore';
+import EditTransaction from '../ui/EditTransaction';
+import { Reveal } from '../ui/Reveal';
+import { Screen } from '../ui/Screen';
+import { RowsSkeleton } from '../ui/Skeleton';
+import { Total } from '../ui/Total';
+import TransactionRow from '../ui/TransactionRow';
+
+const FILTERS = ['All', 'Expense', 'Income'] as const;
+
+function dayKey(iso: string) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+/** "Today", "Yesterday" or "Mon, 3 Dec". */
+function dayTitle(iso: string) {
+  const d = new Date(iso);
+  const now = new Date();
+  const y = new Date();
+  y.setDate(now.getDate() - 1);
+  if (dayKey(iso) === dayKey(now.toISOString())) return 'Today';
+  if (dayKey(iso) === dayKey(y.toISOString())) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+  });
+}
 
 export default function Transactions() {
-  const token = useAppStore(state => state.token);
-  const currentMonthStr = new Date().toISOString().substring(0, 7);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('All');
-  const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
-  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [items, setItems] = useState<Txn[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [editing, setEditing] = useState<Txn | null>(null);
+  const [month, setMonth] = useState(''); // "" = latest month, "ALL" = everything
 
-  const fetchTransactions = async () => {
+  const load = useCallback(async () => {
     try {
-      const { data } = await axios.get('/api/transactions', { headers: { Authorization: `Bearer ${token}` } });
-      setTransactions(data);
+      const { data } = await axios.get<Txn[]>('/api/transactions');
+      setItems(data);
+      setError('');
     } catch (e) {
-      console.error(e);
+      setError(getErrorMessage(e, 'Could not load transactions'));
+    } finally {
+      setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { if (token) fetchTransactions(); }, [token]);
-
-  // Auto-refresh when a new transaction is added via the FAB
+  // Load when this page opens (new items may have been added)
   useEffect(() => {
-    const handler = () => fetchTransactions();
-    window.addEventListener('transactionAdded', handler);
-    return () => window.removeEventListener('transactionAdded', handler);
-  }, [token]);
+    void load();
+    void useCategoryStore
+      .getState()
+      .load()
+      .catch(() => {});
+  }, [load]);
 
-  const handleDelete = async (id: string) => {
-    try {
-      await axios.delete(`/api/transactions/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-      toast.success('Deleted successfully');
-      setTransactions(prev => prev.filter(t => t._id !== id));
-    } catch {
-      toast.error('Failed to delete');
+  const months = useMemo(() => [...new Set(items.map((t) => t.date.slice(0, 7)))].sort().reverse(), [items]);
+  const activeMonth = month || months[0] || 'ALL';
+
+  const { sections, income, expense, count, revealOrder } = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = items.filter(
+      (t) =>
+        (activeMonth === 'ALL' || t.date.startsWith(activeMonth)) &&
+        (filter === 'All' || t.type === filter) &&
+        (!q || t.category.toLowerCase().includes(q) || (t.notes ?? '').toLowerCase().includes(q) || String(t.amount).includes(q)),
+    );
+    const groups: { key: string; title: string; data: Txn[] }[] = [];
+    let inc = 0;
+    let exp = 0;
+    for (const t of list) {
+      if (t.type === 'Income') inc += t.amount;
+      else exp += t.amount;
+      const last = groups[groups.length - 1];
+      if (last && last.key === dayKey(t.date)) last.data.push(t);
+      else groups.push({ key: dayKey(t.date), title: dayTitle(t.date), data: [t] });
     }
-  };
+    // First rows (across sections) get a staggered fade-in.
+    const order = new Map<string, number>();
+    groups
+      .flatMap((g) => g.data)
+      .slice(0, 12)
+      .forEach((t, i) => order.set(t._id, i));
+    return { sections: groups, income: inc, expense: exp, count: list.length, revealOrder: order };
+  }, [items, query, filter, activeMonth]);
 
-  const handleEdit = (transaction: Transaction) => {
-    setEditingTransaction(transaction);
-  };
-  
-  const handleTransactionUpdated = (updatedTx: Transaction) => {
-    setTransactions(prev => prev.map(t => t._id === updatedTx._id ? updatedTx : t));
-  };
-
-  const availableMonthsSet = new Set(transactions.map(t => t.date.substring(0, 7)));
-  availableMonthsSet.add(currentMonthStr);
-  const availableMonths = [...availableMonthsSet].sort((a,b) => b.localeCompare(a));
-
-  const monthFiltered = transactions.filter(t => {
-    if (selectedMonth !== 'All' && !t.date.startsWith(selectedMonth)) return false;
-    if (search && !t.category.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
-  });
-
-  const filtered = monthFiltered.filter(t => filter === 'All' || t.type === filter);
-
-  const totalIncome = monthFiltered.filter(t => t.type === 'Income').reduce((s, t) => s + t.amount, 0);
-  const totalExpense = monthFiltered.filter(t => t.type === 'Expense').reduce((s, t) => s + t.amount, 0);
+  const remove = (t: Txn) =>
+    alertDialog('Delete transaction?', `${t.category} · ₹${t.amount}`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await axios.delete(`/api/transactions/${t._id}`);
+            setItems((l) => l.filter((x) => x._id !== t._id));
+            useDataStore.getState().bump();
+          } catch (e) {
+            alertDialog('Error', getErrorMessage(e, 'Could not delete'));
+          }
+        },
+      },
+    ]);
 
   return (
-    <div className="flex flex-col md:flex-row gap-0 md:gap-6 md:items-start animate-in fade-in duration-500">
+    <>
+      <Screen gap={0} maxWidth={820}>
+        <Reveal index={0} style={{ gap: 14, marginBottom: 8 }}>
+          <div style={{ color: look.title, fontSize: 22, fontWeight: 800 }}>Transactions</div>
 
-      {/* ── Main List Column ── */}
-      <div className="flex-1 flex flex-col min-w-0">
-
-        {/* ── Sticky Controls (title, search, filters) ── */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 md:bg-slate-100 md:dark:bg-gray-950 backdrop-blur-sm px-4 pt-4 pb-3 md:px-0 md:pt-0 md:pb-4 space-y-4 border-b border-slate-100 dark:border-gray-800 md:border-none">
-
-          {/* Header */}
-          <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-3 md:pt-0 pt-0">
-            <h1 className="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">Records</h1>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <select
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="appearance-none bg-white dark:bg-gray-800 border border-slate-100 dark:border-gray-700 text-slate-700 dark:text-gray-200 font-bold py-2.5 pl-4 pr-9 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-sm"
+          {/* Month chips */}
+          <div className="no-scrollbar" style={{ flexDirection: 'row', gap: 8, overflowX: 'auto' }}>
+            {['ALL', ...months].map((m) => {
+              const on = m === activeMonth;
+              return (
+                <button
+                  key={m}
+                  onClick={() => setMonth(m)}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: 999,
+                    backgroundColor: on ? '#000' : 'rgba(255,255,255,0.08)',
+                    color: on ? '#fff' : look.muted,
+                    fontWeight: 700,
+                    fontSize: 13,
+                    whiteSpace: 'nowrap',
+                  }}
                 >
-                  <option value="All">All Time</option>
-                  {availableMonths.map(m => {
-                    const [y, mm] = m.split('-');
-                    return <option key={m} value={m}>{new Date(Number(y), Number(mm) - 1).toLocaleString('default', { month: 'short', year: 'numeric' })}</option>;
-                  })}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-gray-500 pointer-events-none" />
-              </div>
-              <button className="w-10 h-10 shrink-0 bg-white dark:bg-gray-800 rounded-full shadow-sm flex items-center justify-center border border-slate-100 dark:border-gray-700 text-slate-600 dark:text-gray-400 active:scale-95 transition-all hidden md:flex">
-                <Filter className="w-4 h-4" />
-              </button>
-            </div>
+                  {m === 'ALL' ? 'All time' : monthLabel(m)}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Search */}
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-gray-500" />
+          {/* Totals for what is shown */}
+          <div style={{ flexDirection: 'row', gap: 10 }}>
+            <Total label="Income" value={income} income />
+            <Total label="Expenses" value={expense} income={false} />
+          </div>
+
+          <div
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              padding: '0 14px',
+              borderRadius: 18,
+              backgroundColor: 'rgba(255,255,255,0.08)',
+              border: `1px solid ${look.cardBorder}`,
+            }}
+          >
+            <Search size={18} color={look.muted} />
             <input
-              type="text"
-              placeholder="Search categories..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-white dark:bg-gray-800 border border-slate-100 dark:border-gray-700 rounded-2xl py-3.5 pl-12 pr-4 text-slate-800 dark:text-gray-100 font-medium placeholder:text-slate-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm dark:shadow-none"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search category, note or amount"
+              style={{ flex: 1, color: '#fff', padding: '13px 0', fontSize: 14 }}
             />
           </div>
-
-          {/* Filter Tabs */}
-          <div className="flex bg-slate-200/50 dark:bg-gray-800 p-1 rounded-2xl">
-            {['All', 'Expense', 'Income'].map(tab => (
+          <div style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {FILTERS.map((f) => (
               <button
-                key={tab}
-                onClick={() => setFilter(tab)}
-                className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all ${
-                  filter === tab
-                    ? 'bg-white dark:bg-gray-700 text-slate-800 dark:text-white shadow-sm'
-                    : 'text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-gray-200'
-                }`}
+                key={f}
+                onClick={() => setFilter(f)}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: 999,
+                  backgroundColor: filter === f ? '#000' : 'rgba(255,255,255,0.08)',
+                  color: filter === f ? '#fff' : look.muted,
+                  fontWeight: 700,
+                  fontSize: 13,
+                }}
               >
-                {tab}
+                {f}
               </button>
             ))}
+            <div style={{ color: look.muted, fontSize: 12, marginLeft: 'auto' }}>{count} total</div>
           </div>
+        </Reveal>
 
-          {/* Section label */}
-          <h3 className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest ml-1">
-            {filtered.length} {filter === 'All' ? 'transactions' : filter.toLowerCase() + 's'}
-          </h3>
-        </div>
-
-        {/* ── Scrollable Transaction List ── */}
-        <div className="px-4 md:px-0 pb-10 pt-2">
-          {transactions.length === 0 ? (
-            <div className="py-20 flex flex-col items-center justify-center text-center">
-              <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center mb-5 text-slate-300 dark:text-gray-600">
-                <Receipt className="w-10 h-10" />
-              </div>
-              <p className="text-lg font-bold text-slate-800 dark:text-white">No records yet</p>
-              <p className="text-sm font-medium text-slate-500 dark:text-gray-400 mt-1 max-w-[200px]">Use the + button to add your first transaction.</p>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="py-20 text-center text-slate-500 dark:text-gray-400 font-medium">No results matched your search.</div>
+        {sections.length === 0 &&
+          (loading ? (
+            <RowsSkeleton count={7} />
           ) : (
-            <div>
-              {filtered.map(t => (
-                <TransactionItem key={t._id} transaction={t} onDelete={handleDelete} onEdit={handleEdit} />
-              ))}
+            <div style={{ color: error ? '#fb7185' : look.muted, textAlign: 'center', marginTop: 40 }}>
+              {error || 'No transactions found'}
             </div>
-          )}
-        </div>
-      </div>
+          ))}
 
-      {/* ── Desktop Right Sidebar Stats (sticky) ── */}
-      <div className="hidden md:flex flex-col gap-4 w-[280px] xl:w-[320px] shrink-0 sticky top-0">
-        
-        {/* Summary Cards */}
-        <div className="bg-white dark:bg-gray-800 rounded-[24px] border border-slate-100 dark:border-gray-700 shadow-sm p-5 space-y-4">
-          <h3 className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Summary</h3>
-
-          <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-gray-700">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center">
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">↑</span>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400 dark:text-gray-500 font-medium">Total Income</p>
-                <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">₹{totalIncome.toFixed(2)}</p>
-              </div>
+        {sections.map((section) => (
+          <div key={section.key}>
+            <div
+              style={{
+                color: look.muted,
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: 1,
+                textTransform: 'uppercase',
+                marginTop: 16,
+                marginBottom: 8,
+                marginLeft: 4,
+              }}
+            >
+              {section.title}
             </div>
-            <span className="text-xs text-slate-400 dark:text-gray-600">{monthFiltered.filter(t => t.type === 'Income').length} entries</span>
+            {section.data.map((t) => {
+              const row = <TransactionRow t={t} onPress={() => setEditing(t)} onLongPress={() => remove(t)} />;
+              // Only the first rows fade in one by one; the rest just appear.
+              const i = revealOrder.get(t._id);
+              return i === undefined ? <div key={t._id}>{row}</div> : <Reveal key={t._id} index={i + 1}>{row}</Reveal>;
+            })}
           </div>
-
-          <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-gray-700">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center">
-                <span className="text-rose-500 dark:text-rose-400 font-bold text-sm">↓</span>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400 dark:text-gray-500 font-medium">Total Expenses</p>
-                <p className="text-base font-extrabold text-rose-500 dark:text-rose-400">₹{totalExpense.toFixed(2)}</p>
-              </div>
-            </div>
-            <span className="text-xs text-slate-400 dark:text-gray-600">{monthFiltered.filter(t => t.type === 'Expense').length} entries</span>
-          </div>
-
-          <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center">
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">≈</span>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400 dark:text-gray-500 font-medium">Net Balance</p>
-                <p className={`text-base font-extrabold ${totalIncome - totalExpense >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                  ₹{(totalIncome - totalExpense).toFixed(2)}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <EditTransactionModal 
-        isOpen={!!editingTransaction}
-        transaction={editingTransaction}
-        onClose={() => setEditingTransaction(null)}
-        onTransactionUpdated={handleTransactionUpdated}
-      />
-    </div>
+        ))}
+      </Screen>
+      {editing && (
+        <EditTransaction
+          txn={editing}
+          onClose={() => setEditing(null)}
+          onDelete={() => {
+            const t = editing;
+            setEditing(null);
+            setTimeout(() => remove(t), 300);
+          }}
+          onSaved={() => {
+            setEditing(null);
+            useDataStore.getState().bump();
+            void load();
+          }}
+        />
+      )}
+    </>
   );
 }

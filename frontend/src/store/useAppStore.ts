@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { User } from '../types';
+import { useCategoryStore } from './useCategoryStore';
 
 interface AppState {
   user: User | null;
@@ -33,6 +34,7 @@ export const useAppStore = create<AppState>((set) => ({
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    useCategoryStore.getState().clear();
     set({ user: null, token: null });
   },
   isServerAwake: true,

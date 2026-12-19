@@ -1,3 +1,3 @@
-import Welcome from '../../../views/Auth/Welcome';
+import Welcome from '../../../views/Welcome';
 
 export default Welcome;

@@ -1,192 +1,233 @@
 'use client';
 
-import { useState } from 'react';
-import { useAppStore } from '../store/useAppStore';
+import { LogOut, Plus, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import axios from 'axios';
-import toast from 'react-hot-toast';
-import { User, Mail, Lock, ArrowLeft, Save, LogOut } from 'lucide-react';
-import { getErrorMessage } from '../types';
+import { useEffect, useState } from 'react';
+import { getErrorMessage } from '../lib/api';
+import { BRAND_D, look } from '../lib/look';
+import { useAppStore } from '../store/useAppStore';
+import { useCategoryStore } from '../store/useCategoryStore';
+import { alertDialog } from '../store/useDialogStore';
+import { NameCard, PasswordCard } from '../ui/AccountForms';
+import { Stagger } from '../ui/Reveal';
+import { Screen } from '../ui/Screen';
+import { Spinner } from '../ui/Spinner';
+
+const card = {
+  backgroundColor: look.solid,
+  border: `1px solid ${look.cardBorder}`,
+  borderRadius: 28,
+  padding: 20,
+} as const;
 
 export default function Account() {
-  const { user, token, setAuth, logout } = useAppStore();
   const router = useRouter();
+  const user = useAppStore((s) => s.user);
+  const items = useCategoryStore((s) => s.items);
+  const loaded = useCategoryStore((s) => s.loaded);
+  const [type, setType] = useState<'Expense' | 'Income'>('Expense');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const [name, setName] = useState(user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  useEffect(() => {
+    useCategoryStore
+      .getState()
+      .load()
+      .catch((e) => setError(getErrorMessage(e, 'Couldn’t load categories')));
+  }, []);
 
-  const handleUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !email) {
-      return toast.error('Name and Email are required');
-    }
+  const list = items.filter((c) => c.type === type);
+  const accent = type === 'Expense' ? '#f43f5e' : '#10b981';
 
-    setIsLoading(true);
+  const add = async () => {
+    const value = name.trim();
+    if (!value) return;
+    setBusy(true);
+    setError('');
     try {
-      const payload: { name: string; email: string; password?: string } = { name, email };
-      if (password) payload.password = password;
-
-      const { data } = await axios.put('/api/auth/profile', payload, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      // Update global auth store with new user data and token
-      setAuth({ name: data.name, email: data.email }, data.token);
-      toast.success('Successfully updated profile! ✨');
-      setPassword(''); // Clear password field after updating
-    } catch (error) {
-      toast.error(getErrorMessage(error, 'Failed to update profile'));
+      await useCategoryStore.getState().add(value, type);
+      setName('');
+    } catch (e) {
+      setError(getErrorMessage(e, 'Couldn’t add category'));
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
   };
 
-  const handleLogout = () => {
-    router.push('/');
-    logout();
-  };
+  const remove = (id: string, label: string) =>
+    alertDialog(
+      `Delete "${label}"?`,
+      'It will be removed from the category list. Transactions you already saved keep this category.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () =>
+            useCategoryStore
+              .getState()
+              .remove(id)
+              .catch((e) => setError(getErrorMessage(e, 'Couldn’t delete category'))),
+        },
+      ],
+    );
 
-  const [isEditing, setIsEditing] = useState(false);
+  const logout = () => {
+    useAppStore.getState().logout();
+    router.replace('/login');
+  };
 
   return (
-    <div className="max-w-md mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-[calc(env(safe-area-inset-bottom)+20px)] relative px-5 pt-6 md:px-0 md:pt-0">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => router.back()}
-            className="w-10 h-10 bg-white dark:bg-gray-800 rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 dark:border-gray-800 text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-2xl font-extrabold text-slate-800 dark:text-white">Your Account</h1>
-        </div>
-        {!isEditing && (
-          <button
-            onClick={() => {
-              setName(user?.name || '');
-              setEmail(user?.email || '');
-              setIsEditing(true);
+    <Screen gap={18} maxWidth={720}>
+      <Stagger>
+        <div style={{ color: look.title, fontSize: 22, fontWeight: 800 }}>Account</div>
+
+        {/* Profile */}
+        <div style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 26,
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: BRAND_D,
+              color: '#fff',
+              fontSize: 20,
+              fontWeight: 800,
             }}
-            className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors bg-indigo-50 dark:bg-indigo-500/10 px-4 py-2 rounded-xl"
           >
-            Edit Profile
-          </button>
-        )}
-      </div>
-
-      <div className="bg-white dark:bg-gray-900 rounded-[28px] p-6 shadow-sm border border-slate-100 dark:border-gray-800 mb-6">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-16 h-16 rounded-3xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center border-4 border-white dark:border-gray-900 shadow-xl shadow-indigo-100/50 dark:shadow-none shrink-0 text-indigo-600 dark:text-indigo-400">
-            <User className="w-8 h-8" />
+            {user?.name?.[0]?.toUpperCase() ?? '?'}
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-800 dark:text-white leading-tight">{user?.name}</h2>
-            <p className="text-sm text-slate-500 dark:text-gray-400 font-medium">Manage your personal information</p>
+          <div style={{ flex: 1 }}>
+            <div style={{ color: look.title, fontSize: 17, fontWeight: 800 }}>{user?.name}</div>
+            <div style={{ color: look.muted, marginTop: 2 }}>{user?.email}</div>
           </div>
         </div>
 
-        {!isEditing ? (
-          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-            <div>
-              <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-1">Display Name</label>
-              <p className="text-base font-semibold text-slate-800 dark:text-white">{user?.name}</p>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-1">Email Address</label>
-              <p className="text-base font-semibold text-slate-800 dark:text-white">{user?.email}</p>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-1">Password</label>
-              <p className="text-base font-semibold text-slate-800 dark:text-white">••••••••••••</p>
-            </div>
+        <NameCard />
+        <PasswordCard />
+
+        {/* Categories */}
+        <div style={{ ...card, gap: 14 }}>
+          <div style={{ color: look.title, fontWeight: 800, fontSize: 16 }}>Categories</div>
+
+          <div style={{ flexDirection: 'row', padding: 4, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.25)' }}>
+            {(['Expense', 'Income'] as const).map((t) => {
+              const on = type === t;
+              return (
+                <button
+                  key={t}
+                  onClick={() => setType(t)}
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '9px 0',
+                    borderRadius: 12,
+                    backgroundColor: on ? (t === 'Expense' ? '#f43f5e' : '#10b981') : 'transparent',
+                    fontWeight: 700,
+                    color: on ? '#fff' : look.muted,
+                  }}
+                >
+                  {t}
+                </button>
+              );
+            })}
           </div>
-        ) : (
-          <form onSubmit={handleUpdate} className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2">Display Name</label>
-              <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-gray-500 pointer-events-none" />
-                <input
-                  type="text"
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-indigo-400 dark:focus:border-indigo-500 rounded-2xl py-3.5 pl-12 pr-4 outline-none transition-all text-slate-800 dark:text-white font-semibold"
-                  placeholder="Your Name"
-                />
-              </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2">Email Address</label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-gray-500 pointer-events-none" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-indigo-400 dark:focus:border-indigo-500 rounded-2xl py-3.5 pl-12 pr-4 outline-none transition-all text-slate-800 dark:text-white font-semibold"
-                  placeholder="name@example.com"
-                />
-              </div>
+          {!loaded ? (
+            <div style={{ alignItems: 'center' }}>
+              <Spinner color={look.accent} />
             </div>
-
-            <div className="pt-2">
-              <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2">
-                Update Password <span className="text-[10px] text-slate-400 dark:text-gray-500 font-semibold normal-case tracking-normal ml-1">(Optional)</span>
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-gray-500 pointer-events-none" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-indigo-400 dark:focus:border-indigo-500 rounded-2xl py-3.5 pl-12 pr-4 outline-none transition-all text-slate-800 dark:text-white font-semibold placeholder:text-slate-400"
-                  placeholder="New password (leave blank to keep current)"
-                />
-              </div>
+          ) : list.length === 0 ? (
+            <div style={{ color: look.muted }}>No categories yet.</div>
+          ) : (
+            <div style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {list.map((c) => (
+                <div
+                  key={c._id}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '7px 8px 7px 12px',
+                    borderRadius: 999,
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                  }}
+                >
+                  <div style={{ color: '#fff', fontWeight: 600, fontSize: 13 }}>{c.name}</div>
+                  <button
+                    onClick={() => remove(c._id, c.name)}
+                    aria-label={`Delete ${c.name}`}
+                    style={{ display: 'flex' }}
+                  >
+                    <X size={14} color={look.muted} />
+                  </button>
+                </div>
+              ))}
             </div>
+          )}
 
-            <div className="flex gap-3 mt-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsEditing(false);
-                  setName(user?.name || '');
-                  setEmail(user?.email || '');
-                  setPassword('');
-                }}
-                className="flex-1 bg-slate-100 dark:bg-gray-800 hover:bg-slate-200 dark:hover:bg-gray-700 text-slate-600 dark:text-gray-300 font-bold py-4 px-6 rounded-2xl transition-all active:scale-[0.98]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading || (!name || !email)}
-                className="flex-[2] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-2xl transition-all active:scale-[0.98] shadow-lg shadow-indigo-600/20 dark:shadow-indigo-900/30 flex justify-center items-center gap-2 disabled:opacity-50"
-              >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>Save <Save className="w-5 h-5" /></>
-                )}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
+          <div style={{ flexDirection: 'row', gap: 10 }}>
+            <input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setError('');
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && void add()}
+              placeholder={`New ${type.toLowerCase()} category`}
+              maxLength={30}
+              style={{
+                flex: 1,
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: 14,
+                padding: '12px 14px',
+                borderRadius: 16,
+                backgroundColor: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.14)',
+              }}
+            />
+            <button
+              onClick={add}
+              disabled={busy || !name.trim()}
+              style={{
+                width: 48,
+                borderRadius: 16,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: accent,
+                opacity: busy || !name.trim() ? 0.45 : 1,
+              }}
+            >
+              {busy ? <Spinner /> : <Plus size={22} color="#fff" />}
+            </button>
+          </div>
 
-      <button
-        onClick={handleLogout}
-        className="w-full bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-500 dark:text-rose-400 font-bold py-4 px-6 rounded-2xl transition-all active:scale-[0.98] border border-rose-100 dark:border-rose-900/30 flex justify-center items-center gap-2"
-      >
-        <LogOut className="w-5 h-5" /> Sign Out
-      </button>
-      
-      <p className="text-center mt-6 text-xs font-semibold text-slate-400 dark:text-gray-600 uppercase tracking-widest">
-        ExpenseTrack App
-      </p>
-    </div>
+          {error !== '' && <div style={{ color: '#fb7185', fontWeight: 600 }}>{error}</div>}
+        </div>
+
+        {/* Log out */}
+        <button
+          onClick={logout}
+          style={{
+            ...card,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
+            padding: '16px 20px',
+          }}
+        >
+          <LogOut size={18} color="#fb7185" />
+          <div style={{ color: '#fb7185', fontWeight: 800 }}>Log out</div>
+        </button>
+      </Stagger>
+    </Screen>
   );
 }
