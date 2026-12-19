@@ -2,7 +2,13 @@ import { DateField } from "@/components/DateField";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react-native";
-import { useCallback, useRef, useState, type ComponentRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -48,8 +54,7 @@ export default function Add() {
   const headerHeight = useHeaderHeight();
   const headerScroll = useHeaderScroll("add");
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const sectionBottom = useRef(0); // bottom of the category + note section
-  const viewHeight = useRef(0); // visible height of the scroll area
+  const [noteOpen, setNoteOpen] = useState(false); // note input focused
   const router = useRouter();
   const [type, setType] = useState<"Expense" | "Income">("Expense");
   const [amount, setAmount] = useState("");
@@ -62,6 +67,11 @@ export default function Add() {
   const items = useCategoryStore((s) => s.items);
 
   // Re-read the list whenever this tab is opened (it may have changed in Account)
+  // Keep the note input pinned just above the keyboard as it opens.
+  useEffect(() => {
+    if (noteOpen) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [noteOpen]);
+
   useFocusEffect(
     useCallback(() => {
       void useCategoryStore
@@ -141,16 +151,15 @@ export default function Add() {
       >
         <ScrollView
           ref={scrollRef}
-          onLayout={(e) => {
-            viewHeight.current = e.nativeEvent.layout.height;
-          }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          onScrollBeginDrag={Keyboard.dismiss}
+          alwaysBounceVertical
           showsVerticalScrollIndicator={false}
           {...headerScroll}
           contentContainerStyle={{
             paddingTop: headerHeight + 12,
-            paddingBottom: insets.bottom + 120,
+            paddingBottom: noteOpen ? 16 : insets.bottom + 120,
             paddingHorizontal: 20,
             gap: 18,
           }}
@@ -272,13 +281,7 @@ export default function Add() {
             </View>
 
             {/* Category */}
-            <View
-              style={{ gap: 8 }}
-              onLayout={(e) => {
-                const { y, height } = e.nativeEvent.layout;
-                sectionBottom.current = y + height;
-              }}
-            >
+            <View style={{ gap: 8 }}>
               <Label text="CATEGORY" />
               {categories.length === 0 && (
                 <Text style={{ color: look.muted, fontSize: 13 }}>
@@ -322,14 +325,8 @@ export default function Add() {
               <TextInput
                 value={notes}
                 onChangeText={setNotes}
-                // Scroll just enough to leave a small gap above the keyboard.
-                onFocus={() =>
-                  setTimeout(() => {
-                    const y = sectionBottom.current - viewHeight.current + 16;
-                    if (y > 0)
-                      scrollRef.current?.scrollTo({ y, animated: true });
-                  }, 250)
-                }
+                onFocus={() => setNoteOpen(true)}
+                onBlur={() => setNoteOpen(false)}
                 placeholder={HINTS[category] ?? "Add a note... (optional)"}
                 placeholderTextColor="rgba(255,255,255,0.35)"
                 style={[box, input]}

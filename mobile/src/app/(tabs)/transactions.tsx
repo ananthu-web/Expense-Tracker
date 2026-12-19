@@ -4,6 +4,9 @@ import { Search } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -156,178 +159,189 @@ export default function Transactions() {
       end={{ x: 1, y: 1 }}
       style={{ flex: 1 }}
     >
-      <SectionList
-        sections={sections}
-        keyExtractor={(t) => t._id}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        stickySectionHeadersEnabled={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            tintColor="#fff"
-            onRefresh={() => {
-              setRefreshing(true);
-              void load();
-            }}
-          />
-        }
-        {...headerScroll}
-        contentContainerStyle={{
-          paddingTop: headerHeight + 12,
-          paddingBottom: insets.bottom + 120,
-          paddingHorizontal: 20,
-        }}
-        ListHeaderComponent={
-          <Reveal index={0} style={{ gap: 14, marginBottom: 8 }}>
-            <Text
-              style={{ color: look.title, fontSize: 22, fontWeight: "800" }}
-            >
-              Transactions
-            </Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <SectionList
+          sections={sections}
+          keyExtractor={(t) => t._id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScrollBeginDrag={Keyboard.dismiss}
+          showsVerticalScrollIndicator={false}
+          stickySectionHeadersEnabled={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              tintColor="#fff"
+              onRefresh={() => {
+                setRefreshing(true);
+                void load();
+              }}
+            />
+          }
+          {...headerScroll}
+          contentContainerStyle={{
+            paddingTop: headerHeight + 12,
+            paddingBottom: insets.bottom + 120,
+            paddingHorizontal: 20,
+          }}
+          ListHeaderComponent={
+            <Reveal index={0} style={{ gap: 14, marginBottom: 8 }}>
+              <Text
+                style={{ color: look.title, fontSize: 22, fontWeight: "800" }}
+              >
+                Transactions
+              </Text>
 
-            {/* Month chips */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8 }}
-            >
-              {["ALL", ...months].map((m) => {
-                const on = m === activeMonth;
-                return (
+              {/* Month chips */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {["ALL", ...months].map((m) => {
+                  const on = m === activeMonth;
+                  return (
+                    <Pressable
+                      key={m}
+                      onPress={() => setMonth(m)}
+                      style={{
+                        paddingHorizontal: 16,
+                        paddingVertical: 8,
+                        borderRadius: 999,
+                        backgroundColor: on ? "#000" : "rgba(255,255,255,0.08)",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: on ? "#fff" : look.muted,
+                          fontWeight: "700",
+                          fontSize: 13,
+                        }}
+                      >
+                        {m === "ALL" ? "All time" : monthLabel(m)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              {/* Totals for what is shown */}
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <Total label="Income" value={income} income />
+                <Total label="Expenses" value={expense} income={false} />
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  paddingHorizontal: 14,
+                  borderRadius: 18,
+                  backgroundColor: "rgba(255,255,255,0.08)",
+                  borderWidth: 1,
+                  borderColor: look.cardBorder,
+                }}
+              >
+                <Search size={18} color={look.muted} />
+                <TextInput
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="Search category, note or amount"
+                  placeholderTextColor="rgba(255,255,255,0.35)"
+                  style={{ flex: 1, color: "#fff", paddingVertical: 13 }}
+                />
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                {FILTERS.map((f) => (
                   <Pressable
-                    key={m}
-                    onPress={() => setMonth(m)}
+                    key={f}
+                    onPress={() => setFilter(f)}
                     style={{
                       paddingHorizontal: 16,
                       paddingVertical: 8,
                       borderRadius: 999,
-                      backgroundColor: on ? "#000" : "rgba(255,255,255,0.08)",
+                      backgroundColor:
+                        filter === f ? "#000" : "rgba(255,255,255,0.08)",
                     }}
                   >
                     <Text
                       style={{
-                        color: on ? "#fff" : look.muted,
+                        color: filter === f ? "#fff" : look.muted,
                         fontWeight: "700",
                         fontSize: 13,
                       }}
                     >
-                      {m === "ALL" ? "All time" : monthLabel(m)}
+                      {f}
                     </Text>
                   </Pressable>
-                );
-              })}
-            </ScrollView>
-
-            {/* Totals for what is shown */}
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <Total label="Income" value={income} income />
-              <Total label="Expenses" value={expense} income={false} />
-            </View>
-
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 10,
-                paddingHorizontal: 14,
-                borderRadius: 18,
-                backgroundColor: "rgba(255,255,255,0.08)",
-                borderWidth: 1,
-                borderColor: look.cardBorder,
-              }}
-            >
-              <Search size={18} color={look.muted} />
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Search category, note or amount"
-                placeholderTextColor="rgba(255,255,255,0.35)"
-                style={{ flex: 1, color: "#fff", paddingVertical: 13 }}
-              />
-            </View>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              {FILTERS.map((f) => (
-                <Pressable
-                  key={f}
-                  onPress={() => setFilter(f)}
+                ))}
+                <Text
                   style={{
-                    paddingHorizontal: 16,
-                    paddingVertical: 8,
-                    borderRadius: 999,
-                    backgroundColor:
-                      filter === f ? "#000" : "rgba(255,255,255,0.08)",
+                    color: look.muted,
+                    fontSize: 12,
+                    marginLeft: "auto",
                   }}
                 >
-                  <Text
-                    style={{
-                      color: filter === f ? "#fff" : look.muted,
-                      fontWeight: "700",
-                      fontSize: 13,
-                    }}
-                  >
-                    {f}
-                  </Text>
-                </Pressable>
-              ))}
+                  {count} total
+                </Text>
+              </View>
+            </Reveal>
+          }
+          ListEmptyComponent={
+            loading ? (
+              <RowsSkeleton count={7} />
+            ) : (
               <Text
-                style={{ color: look.muted, fontSize: 12, marginLeft: "auto" }}
+                style={{
+                  color: error ? "#fb7185" : look.muted,
+                  textAlign: "center",
+                  marginTop: 40,
+                }}
               >
-                {count} total
+                {error || "No transactions found"}
               </Text>
-            </View>
-          </Reveal>
-        }
-        ListEmptyComponent={
-          loading ? (
-            <RowsSkeleton count={7} />
-          ) : (
+            )
+          }
+          renderSectionHeader={({ section }) => (
             <Text
               style={{
-                color: error ? "#fb7185" : look.muted,
-                textAlign: "center",
-                marginTop: 40,
+                color: look.muted,
+                fontSize: 12,
+                fontWeight: "800",
+                letterSpacing: 1,
+                textTransform: "uppercase",
+                marginTop: 16,
+                marginBottom: 8,
+                marginLeft: 4,
               }}
             >
-              {error || "No transactions found"}
+              {section.title}
             </Text>
-          )
-        }
-        renderSectionHeader={({ section }) => (
-          <Text
-            style={{
-              color: look.muted,
-              fontSize: 12,
-              fontWeight: "800",
-              letterSpacing: 1,
-              textTransform: "uppercase",
-              marginTop: 16,
-              marginBottom: 8,
-              marginLeft: 4,
-            }}
-          >
-            {section.title}
-          </Text>
-        )}
-        renderItem={({ item: t }) => {
-          const row = (
-            <TransactionRow
-              t={t}
-              onPress={() => setEditing(t)}
-              onLongPress={() => remove(t)}
-            />
-          );
-          // Only the first rows fade in one by one; the rest just appear.
-          const i = revealOrder.get(t._id);
-          return i === undefined ? row : <Reveal index={i + 1}>{row}</Reveal>;
-        }}
-      />
+          )}
+          renderItem={({ item: t }) => {
+            const row = (
+              <TransactionRow
+                t={t}
+                onPress={() => setEditing(t)}
+                onLongPress={() => remove(t)}
+              />
+            );
+            // Only the first rows fade in one by one; the rest just appear.
+            const i = revealOrder.get(t._id);
+            return i === undefined ? row : <Reveal index={i + 1}>{row}</Reveal>;
+          }}
+        />
+      </KeyboardAvoidingView>
       {editing && (
         <EditTransaction
           txn={editing}
